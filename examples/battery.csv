@@ -1,0 +1,8 @@
+Reference,MPN,Value,Footprint,Role,Rail,InputRail,Voltage_V,MaxVoltage_V,Limit_mA,Steady_mA,Peak_mA,Efficiency_pct,Theta_C_W,Loss_W,PeakLoss_W,Mass_g
+BT1,PACK,,,source,BAT,,6,8.4,1300,,,,,,,30
+VR1,BOOST,,,converter,HV,BAT,12,,800,,,90,40,,,6
+VR2,BUCK,,,converter,LV,BAT,3.3,,800,,,90,35,,,5
+M1,ACTUATOR,,,load,HV,,,,,300,500,,,,,7
+U8,LOGIC,,,load,LV,,,,,300,500,,,,,4
+SW1,SWITCH,,,series,HV,,,,,,,,,0.09,0.15,3
+L1,INDUCTOR,,,passive,,,,,,,,,,,,1

@@ -1,0 +1,9 @@
+# Units = mm
+# Ref Val Package PosX PosY Rot Side
+BT1 Pack JST 6 24 90 top
+SW1 SW SO8 22 32 0 top
+VR1 Boost QFN 40 30 90 top
+VR2 Buck SO8 40 11 0 top
+M1 Motor JST 73 30 0 top
+U8 Logic QFN 66 11 45 top
+L1 Coil SMD 48 30 0 bottom

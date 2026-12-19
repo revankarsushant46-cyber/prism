@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prism · PCB review</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <svg width="33" height="32" viewBox="0 0 33 32" aria-hidden="true">
+          <path fill="#8771ff" d="M0 29 16 1 20 8 8 29Z" />
+          <path fill="#b5a8ff" d="M11 29 22 11 26 18 19 29Z" />
+          <path fill="#72e2d0" d="M22 29 28 21 33 29Z" /></svg
+        ><strong>Prism</strong><span>PCB review</span><small id="mode"></small
+        ><button id="offline" hidden>
+          <i data-lucide="download"></i>Save offline
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="line">
+        <div>
+          <div class="eyebrow" id="issue">
+            HW-1 &nbsp; / &nbsp; ELECTRICAL REVIEW
+          </div>
+          <h1>Power distribution board</h1>
+        </div>
+        <div class="line">
+          <button id="newBoard">New design</button
+          ><button id="battery">Multi-rail demo</button
+          ><button id="import"><i data-lucide="upload"></i>Import BOM</button>
+        </div>
+      </div>
+      <p id="message" role="status"></p>
+      <aside>
+        <i data-lucide="shield-alert"></i>
+        <div>
+          <b id="state" aria-live="polite"></b>
+          <p id="why"></p>
+        </div>
+        <button class="primary" id="action"></button>
+      </aside>
+      <div id="releaseBar">
+        <button id="seed" hidden>Save demo board</button
+        ><button id="ask" hidden>Ask Rovo</button><b id="reviewVersion"></b
+        ><button id="gate">Explain checks</button
+        ><button id="compare">Compare revisions</button
+        ><button id="eco">Review tasks</button>
+      </div>
+      <section id="network" hidden>
+        <div class="line">
+          <h2>Power distribution</h2>
+          <button id="editor">Edit rails &amp; limits</button
+          ><button id="sheet">Export engineering CSV</button>
+        </div>
+        <p id="gaps"></p>
+        <div class="networkBody">
+          <div id="railList"></div>
+          <div id="railInfo"></div>
+        </div>
+        <div id="simulation">
+          <div class="line">
+            <strong>Load simulator</strong>
+            <div class="rev">
+              <button id="continuous">Steady state</button
+              ><button id="coincident">Coincident peak</button>
+            </div>
+            <button id="clearSim">Reset simulation</button>
+          </div>
+          <div id="controls">
+            <label>Consumer<select id="consumer"></select></label
+            ><label id="profile">Current</label>
+          </div>
+          <div id="simResult" aria-live="polite"></div>
+        </div>
+        <div id="volts"></div>
+        <small
+          >Saved checks use minimum source voltage and simultaneous peaks. Move
+          the slider to simulate another operating point.</small
+        >
+      </section>
+      <section id="layout" hidden></section>
+      <section id="impactPanel">
+        <div class="line">
+          <h2>Change impact <span id="reviewCount"></span></h2>
+          <button id="export">
+            <i data-lucide="download"></i>Export review
+          </button>
+        </div>
+        <div class="map">
+          <div class="origin">
+            <small>REV A → REV B</small><strong id="changedParts"></strong
+            ><select id="pick" aria-label="Trace a component"></select
+            ><span id="difference"></span>
+          </div>
+          <div id="branches"></div>
+          <div class="evidence">
+            <div id="reason"></div>
+            <p id="instruction"></p>
+            <div id="evidence"></div>
+            <button id="verify">Record review</button>
+          </div>
+        </div>
+      </section>
+      <section class="power">
+        <div class="line powerhead">
+          <h2>Power tree</h2>
+          <div class="rev">
+            <button id="treeA">Rev A</button><button id="treeB">Rev B</button>
+          </div>
+        </div>
+        <div class="powerbody">
+          <div class="diagram">
+            <div class="line">
+              <span id="rail"></span><span id="util"></span>
+            </div>
+            <div class="circuit">
+              <div class="supply">
+                <small>U1 · REGULATOR</small><strong id="source"></strong
+                ><span id="draw"></span><b id="balance"></b>
+              </div>
+              <svg
+                id="links"
+                aria-hidden="true"
+                viewBox="0 0 200 300"
+                preserveAspectRatio="none"
+              ></svg>
+              <div id="loads"></div>
+            </div>
+          </div>
+          <div class="inspect">
+            <div class="line">
+              <h3>Load simulator</h3>
+              <button id="restore">Reset</button>
+            </div>
+            <div id="target"></div>
+            <small id="share"></small>
+            <label for="demand">Current draw <output id="ma"></output></label>
+            <input id="demand" type="range" min="0" step="1" />
+            <div class="line">
+              <button id="disableLoad">Switch off</button
+              ><button id="fit">Fit to limit</button>
+            </div>
+            <p id="impact" aria-live="polite"></p>
+            <small
+              >Simulation only. Release checks use the saved Rev B
+              design.</small
+            >
+          </div>
+        </div>
+      </section>
+      <div class="grid">
+        <section>
+          <div class="line">
+            <h2>Board inspection</h2>
+            <div class="rev">
+              <button id="olda">Rev A</button><button id="newb">Rev B</button>
+            </div>
+          </div>
+          <div class="stage">
+            <div id="drawing"></div>
+            <button id="zoom" aria-label="Zoom board">
+              <i data-lucide="zoom-in"></i>
+            </button>
+          </div>
+          <div class="line">
+            <div><b id="diff"></b><small id="delta"></small></div>
+            <button id="swap">
+              <i data-lucide="arrow-left-right"></i>Swap U1
+            </button>
+          </div>
+        </section>
+        <section>
+          <div class="line">
+            <h2>Engineering limits</h2>
+            <small id="passed"></small>
+          </div>
+          <div id="checks"></div>
+          <div id="margin"></div>
+        </section>
+      </div>
+      <section class="list">
+        <div class="line">
+          <nav>
+            <button id="parts" aria-pressed="true">Bill of materials</button
+            ><button id="history" aria-pressed="false">Review history</button>
+          </nav>
+          <div class="line">
+            <label class="filter"
+              ><input id="changed" type="checkbox" />Changes only</label
+            ><button id="reset">
+              <i data-lucide="rotate-ccw"></i>Reset demo
+            </button>
+          </div>
+        </div>
+        <div id="table"></div>
+      </section>
+      <details>
+        <summary>Calculation assumptions</summary>
+        Legacy CSV assumes one U1 rail. Multi-rail calculations use constant
+        converter efficiencies, fixed output voltages and simultaneous peaks.
+        Series losses are additional watts at each operating point. Mass
+        includes listed components only. Junction estimates use ambient plus
+        steady loss × thermal resistance. Default limits are 100 g and 125 °C.
+        These checks do not certify fabrication readiness.
+      </details>
+    </main>
+    <dialog>
+      <form id="form">
+        <div class="line">
+          <h2 id="dialogTitle"></h2>
+          <button type="button" id="close" aria-label="Close">✕</button>
+        </div>
+        <div id="fields"></div>
+        <p id="error" role="alert"></p>
+        <button class="primary" id="submit">Apply</button>
+      </form>
+    </dialog>
+    <dialog id="releaseDialog" aria-labelledby="releaseTitle">
+      <div class="line">
+        <h2 id="releaseTitle"></h2>
+        <button id="releaseClose" aria-label="Close">✕</button>
+      </div>
+      <div id="releaseBody"></div>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>

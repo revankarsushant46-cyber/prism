@@ -1,0 +1,8 @@
+Reference,MPN,Value,Footprint,Qty
+BT1,PACK,,,1
+VR1,BOOST,,,1
+VR2,BUCK,,,1
+M1,ACTUATOR,,,1
+U8,LOGIC,,,1
+SW1,SWITCH,,,1
+L1,INDUCTOR,,,1

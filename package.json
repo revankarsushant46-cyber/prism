@@ -1,0 +1,31 @@
+{
+  "name": "prism",
+  "version": "0.6.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs",
+    "check": "node scripts/check.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/bridge": "^7.5.1",
+    "@forge/kvs": "^2.1.5",
+    "@forge/resolver": "^2.0.2",
+    "esbuild": "^0.28.2",
+    "lucide": "^1.94.0",
+    "papaparse": "^5.7.2"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  },
+  "private": true
+}

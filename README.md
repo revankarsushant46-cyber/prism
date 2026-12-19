@@ -1,0 +1,75 @@
+# Prism 0.6 · PCB change review
+
+## Start here
+
+Run `npm ci`, `npm test`, then `npm run build` with Node 22 or 24. Open dist/index.html locally or run `python3 -m http.server 3000 --directory dist`. With the server running, `python test/browser.py` uses Playwright and /usr/bin/chromium. Set FIREFOX=1 to exercise Playwright Firefox.
+
+### A reproducible walkthrough
+
+1. Choose Multi-rail demo and apply the revision. Inspect the 6–8.4 V battery feeding two converters. Rev B lowers the supply limit from 1,800 to 1,300 mA. At 6 V, simultaneous peak demand is 1,444.44 mA.
+2. Select M1, reduce steady demand and watch VR1 temperature drop. Switch to Coincident peak and change demand. Its steady thermal estimate stays put. The simulator never signs or modifies the saved design.
+3. Open Component placement. Select a part or side. Distances are between centroids in the XY plane and the example is illustrative.
+4. Edit rails & limits to change design assumptions. A saved change clears final approval. Complete affected reviews with evidence, approve only when checks permit and export the review. Reset demo returns to the legacy U1 example.
+5. New design opens an editable source, converter and load. Link by matching the input rail to its driver. Click an entry in the route preview to change it. A new design replaces the current candidate, keeping the comparison baseline. Use the importer to provide your own baseline.
+
+### Importing a real board
+
+- Load a raw CSV and select Map CSV columns. Choose the reference field and other destinations, then Use mapped columns. Comma, tab, semicolon and pipe delimiters are recognized. Export Excel to CSV first.
+- Add optional KiCad ASCII .pos or centroid CSV with Ref, PosX, PosY, Rot, Side. Column aliases include Designator, Mid X, Mid Y, Rotation and Layer. Coordinates default to mm. KiCad inch headers and explicit mm, in or mil suffixes are supported. Both sides use a top-view coordinate system. No outline or copper geometry is inferred. Up to 1,500 placements and 120 kB per placement import.
+- For a netlist, assign roles first via BOM fields or an engineering sheet. Add a KiCad S-expression .net export with named pin functions. The helper associates single VIN/VDD/VCC/VBAT/IN or VOUT/OUT nets according to role, detects conflicts and leaves ambiguous nets for manual review. Confirm the results against the design. It cannot discover load profiles from connectivity or interpret arbitrary switches, multi-output devices or native .kicad_sch, ODB++ or IPC-2581 files.
+- Enable reuse on a new import to carry role, rail, voltage and current profiles by reference. Device specifications carry over only when nonempty MPN and footprint match. Recheck references after reannotation. Project budgets persist in the current local browser or Forge issue. Placement must be supplied again on replacement BOMs. One active board per issue or browser origin.
+- For a MOSFET, see examples/resistive.csv. Rds_on_mOhm replaces both fixed loss columns. Prism approximates full-rail conduction loss with I²R using downstream current before series dissipation. This first-order estimate assumes small voltage drop and no switching losses. Never double count device losses. Thermal estimates use steady dissipation and user-provided thermal resistance. Fixed series watts remain fixed in the simulator. The old U1 demo has no efficiency data, so its supplied losses remain static.
+
+### Git and distributor tools
+
+The included .github/workflows/prism.yml runs the build and tests for pushes and pull requests. Add hardware/bom.csv to run the board check and write the GitHub job summary. Optional files alongside it are base.csv, engineering.csv, constraints.json, board.net and board.pos. Run `npm run check -- examples/ci` locally. The job consumes committed exports. It does not run KiBot, upload designs to Jira or post PR comments. Passing numerical checks does not grant design approval.
+
+An optional local command `node scripts/mouser.cjs examples/eda.csv` requires MOUSER_API_KEY in the environment. Run only for part numbers you are authorized to share with Mouser. It sends up to 50 unique MPNs to the distributor, reports exact matches with available attributes, prices, stock and lifecycle data as JSON and leaves ambiguous results unresolved. No token is needed for ordinary imports. Never commit keys. Always verify ratings with manufacturer data. The live API was not exercised.
+
+## Engineering BOM and EDA imports
+
+Use **Multi-rail demo → Apply revision** to compare a battery current limit of 1,800 mA in Rev A with 1,300 mA in Rev B. Select any rail to inspect its loads and calculated losses. The voltage slider changes the inspection only. Saved checks always use the minimum battery voltage.
+
+The same Rev B design is in examples/battery.csv. For the two-file workflow, import examples/eda.csv and attach examples/engineering.csv under **Engineering sheet and Rev A baseline**. Set a complete Rev A CSV there if needed. Without one, the current baseline remains in use. Use Reset demo to return to the legacy example.
+
+### Import contract
+
+Use comma-separated UTF-8 data, a header row, decimal points and one unit per column. The 20,000-character limit applies to inputs and merged revisions. The importer supports CSV exports, not native schematic or netlist files. It accepts Reference, References, RefDes, Designator or Designators. Quote grouped designators such as "R1, R2". Qty must match the count. Export individual references instead of ranges. Unknown columns are dropped. Pre-filter DNP rows.
+
+Start with an EDA export, download the field template, add engineering values and reuse the resulting sheet across revisions. Matching uses reference designators. Include MPN, footprint and value in the sheet to detect accidental reuse. Conflicting populated fields and orphaned sheet references fail the import. Missing values remain unknown. The input can also contain all fields directly as schematic custom fields.
+
+| Role | Required fields in addition to Reference, Role, MPN or Value and Mass_g |
+| --- | --- |
+| source | Rail, Voltage_V (minimum), Limit_mA. MaxVoltage_V optional |
+| converter | Rail (output), InputRail, Voltage_V (output), Limit_mA (output), Efficiency_pct (e.g. 90), Theta_C_W |
+| load | Rail, Steady_mA, Peak_mA |
+| series | Rail, Loss_W and PeakLoss_W as additional dissipated watts |
+| passive | Mass only, without a rail or current |
+
+Use separate rails for parallel branches with a common upstream source. Only one driver per named rail is supported. Each converter names a single input. Do not count inductor or diode loss twice if already included in efficiency. Supply one row for each actual physical component. Model external series losses on the rail that supplies them.
+
+### Calculation boundaries
+
+Each rail sums direct load currents and adds the watts required by child converters and series losses divided by rail voltage. Each converter requires output power divided by efficiency. Steady dissipation equals steady input power minus steady output power. Junction estimate defaults to 25 °C ambient and the supplied thermal resistance. Default limits are 125 °C and 100 g of listed components.
+
+All peaks coincide. Use a peak envelope and current limit appropriate to the same interval. This is not time-domain simulation. The model assumes constant efficiency, ideal fixed output voltages, direct constant-current loads and specified series dissipation. It omits voltage drop, quiescent current, dropout, transient dynamics, thermal coupling and parallel current sharing. Verify these separately. Unknown topology or incomplete engineering values prevent final approval.
+
+The earlier U1-only schema stays available for legacy files. Its load field is a single simultaneous demand and its thermal calculation uses supplied loss. Convert to the extended schema to distinguish steady and peak operation.
+
+## Forge development
+The static directory is the Forge Custom UI bundle. Register a new app using the Forge CLI with forge register and ensure the placeholder app ID in manifest.yml is replaced by your own. With a logged-in Forge CLI, run forge lint, forge deploy -e development and forge install -e development on a Jira test site. Open Prism from the issue actions. Rebuild before deploying changes.
+
+The resolver stores a shared record per issue in Forge KVS. It checks Jira permissions and uses version checks and a short per-issue lock to reduce conflicting edits. History is limited to 30 events. Any issue editor can sign off. This prototype does not enforce independent approval or certify board safety.
+
+## Release review
+
+Use **Explain checks** to inspect calculation inputs and **Compare revisions** to review changes against the baseline. **Review tasks** downloads drafts in standalone mode. On Jira, select tasks and confirm creation with an account allowed to create subtasks.
+
+A Jira admin must add **Prism release approval** to a test workflow transition and publish that workflow. The validator requires a saved board, complete passing checks, completed Prism reviews and approval of the current design. Closing a Jira subtask alone does not sign off the review. Apply the validator only to issues that require a board.
+
+The Rovo agent, skill and MCP module use the same read-only audit action. Linked issue keys come from Jira REST. Live installation, permissions and module availability still need verification on the target site.
+
+## Change impact and Rovo
+The impact panel compares BOM fields to the demo baseline. U1 changes can trigger electrical, mechanical and thermal verification. Changes to other U-numbered part numbers also prompt a firmware check. These are configurable heuristics in src/impact.js. They do not establish actual firmware or layout compatibility. Reviewers record notes before sign-off. Only checks with unchanged inputs carry over. Export review saves a plain-text summary for the current revision.
+
+The read-only Prism PCB Reviewer uses prism-audit to resolve the Jira key as the current user and fetch saved checks. After registering and deploying, save a revision in a test issue before asking Rovo to review it. Validate access with two Jira users with different issue permissions. The unit suite uses simulated Jira and KVS responses. No live Rovo session has been tested.

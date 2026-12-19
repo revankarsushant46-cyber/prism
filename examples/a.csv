@@ -1,0 +1,6 @@
+Reference,MPN,Load_mA,Limit_mA,Mass_g,Loss_W,Theta_C_W
+U1,REG-1000,,1000,12,1,40
+U2,MCU-32,280,,18,,
+U3,RF-24,350,,24,,
+U4,ADC-16,110,,14,,
+D1,LED-0603,60,,4,,
