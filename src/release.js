@@ -34,6 +34,134 @@ function decision(s) {
     return deny("Cannot verify this board. Check its data and retry.");
   }
 }
+function checklist(s) {
+  const locked = (reason) => ({
+    revision: 0,
+    ready: false,
+    completed: 0,
+    total: 3,
+    stages: [
+      {
+        id: "checks",
+        title: "Engineering checks",
+        status: "fail",
+        detail: reason,
+      },
+      {
+        id: "reviews",
+        title: "Discipline reviews",
+        status: "locked",
+        detail: "Save a valid board first.",
+      },
+      {
+        id: "approval",
+        title: "Final approval",
+        status: "locked",
+        detail: "Resolve earlier stages first.",
+      },
+    ],
+  });
+  if (!s) return locked("Save a board in the Prism panel before release.");
+  try {
+    const r = summary(s);
+    const rev = revision(s);
+    const failed = r.checks.filter((c) => c.status === "fail");
+    const unknown = r.checks.filter((c) => c.status === "unknown");
+    const passed = r.checks.filter((c) => c.status === "pass");
+
+    const stage1 = failed.length
+      ? {
+          id: "checks",
+          title: "Engineering checks",
+          status: "fail",
+          detail: failed.map((c) => c.label + " " + display(c)).join(" · "),
+        }
+      : r.state === "Data needed" || unknown.length
+        ? {
+            id: "checks",
+            title: "Engineering checks",
+            status: "pending",
+            detail: unknown.length
+              ? "Missing inputs: " + unknown.map((c) => c.label).join(", ")
+              : "Complete missing engineering inputs in Prism.",
+          }
+        : {
+            id: "checks",
+            title: "Engineering checks",
+            status: "pass",
+            detail: passed.length + " / " + r.checks.length + " checks passing",
+          };
+
+    const totalReviews = r.tasks.length;
+    const waiting = r.tasks.filter((t) => !t.done);
+    const doneReviews = totalReviews - waiting.length;
+
+    const stage2 =
+      totalReviews === 0
+        ? {
+            id: "reviews",
+            title: "Discipline reviews",
+            status: "pass",
+            detail: "No discipline reviews required",
+          }
+        : waiting.length === 0
+          ? {
+              id: "reviews",
+              title: "Discipline reviews",
+              status: "pass",
+              detail: doneReviews + " / " + totalReviews + " reviews recorded",
+            }
+          : {
+              id: "reviews",
+              title: "Discipline reviews",
+              status: "pending",
+              detail:
+                doneReviews +
+                " / " +
+                totalReviews +
+                " complete · Pending: " +
+                waiting.map((t) => t.title).join(", "),
+            };
+
+    const approved = r.state === "Approved" && s.approved === s.bom;
+    const stage3 =
+      approved && stage1.status === "pass" && stage2.status === "pass"
+        ? {
+            id: "approval",
+            title: "Final approval",
+            status: "pass",
+            detail: "Approved for Design R" + rev,
+          }
+        : stage1.status === "pass" && stage2.status === "pass"
+          ? {
+              id: "approval",
+              title: "Final approval",
+              status: "ready",
+              detail: "Ready to approve Design R" + rev,
+            }
+          : {
+              id: "approval",
+              title: "Final approval",
+              status: "locked",
+              detail:
+                stage1.status !== "pass"
+                  ? "Resolve engineering checks first"
+                  : "Complete open discipline reviews first",
+            };
+
+    const stages = [stage1, stage2, stage3];
+    const completed = stages.filter((st) => st.status === "pass").length;
+    return {
+      revision: rev,
+      ready: completed === 3,
+      completed,
+      total: 3,
+      stages,
+    };
+  } catch {
+    return locked("Cannot verify this board. Check its data and retry.");
+  }
+}
 function explain(s) {
   const r = analyze(s.base, s.bom, s.approved, s.rules);
   const { rules, checks } = summary(s);
@@ -154,4 +282,4 @@ function plan(s) {
       };
     });
 }
-module.exports = { decision, explain, plan, revision };
+module.exports = { checklist, decision, explain, plan, revision };

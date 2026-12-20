@@ -1,9 +1,91 @@
-import { decision, explain, plan, revision } from "../src/release";
+import { checklist, decision, explain, plan, revision } from "../src/release";
 import { analyze } from "../src/review";
 import { node } from "./studio";
 const $ = (id) => document.getElementById(id);
 const fmt = (n) =>
   n == null ? "—" : n.toLocaleString("en-US", { maximumFractionDigits: 3 });
+const STAGE_LABELS = {
+  pass: "Passed",
+  fail: "Blocked",
+  pending: "Action needed",
+  ready: "Ready",
+  locked: "Locked",
+};
+
+function renderChecklist(state) {
+  const host = $("releaseChecklist");
+  if (!host) return;
+  const info = checklist(state);
+  const unsavedForge = FORGE && state.version === 0;
+  host.replaceChildren();
+
+  const head = node("div", "", "line checklistHead");
+  head.append(
+    node("strong", "Release checklist · Design R" + info.revision),
+    node(
+      "span",
+      unsavedForge
+        ? "Unsaved demo · Save to enable Jira release"
+        : info.ready
+          ? "Ready for Jira release (3 / 3)"
+          : info.completed + " / " + info.total + " stages complete",
+      "checklistSummary " +
+        (unsavedForge ? "is-pending" : info.ready ? "is-pass" : "is-pending"),
+    ),
+  );
+
+  const list = node("ol", "", "stageList");
+  for (const [index, stage] of info.stages.entries()) {
+    const status =
+      unsavedForge && stage.id === "approval" && stage.status === "ready"
+        ? "locked"
+        : stage.status;
+    const detail =
+      unsavedForge && stage.id === "approval"
+        ? "Save the demo board first to unlock Jira release approval"
+        : stage.detail;
+
+    const item = node("li", "", "stageCard stage-" + status);
+    const btn = node("button", "", "stageBtn");
+    btn.type = "button";
+
+    const top = node("div", "", "stageTop");
+    const num = node(
+      "span",
+      status === "pass" ? "✓" : status === "fail" ? "!" : String(index + 1),
+      "stageNum",
+    );
+    const title = node("b", stage.title, "stageTitle");
+    const badge = node("span", STAGE_LABELS[status] || status, "stageBadge");
+    top.append(num, title, badge);
+
+    const desc = node("p", detail, "stageDetail");
+    btn.append(top, desc);
+
+    btn.onclick = () => {
+      if (stage.id === "checks") {
+        $("gate")?.click();
+      } else if (stage.id === "reviews") {
+        $("impactPanel")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      } else if (status === "ready") {
+        const action = $("action");
+        action?.scrollIntoView({ behavior: "smooth", block: "center" });
+        action?.focus();
+      } else {
+        $("gate")?.click();
+      }
+    };
+
+    item.append(btn);
+    list.append(item);
+  }
+
+  host.append(head, list);
+}
+
 export function releasePanel(state, report, issue) {
   if (FORGE) {
     const fresh = state.version === 0;
@@ -198,4 +280,5 @@ export function releasePanel(state, report, issue) {
     };
     body.append(status, run);
   };
+  renderChecklist(state);
 }

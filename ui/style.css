@@ -1334,3 +1334,152 @@ dialog:has(#mapper) {
     font-size: 12px;
   }
 }
+
+/* P04: Three-stage release checklist */
+.releaseChecklist {
+  margin: 12px 0 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  background: color-mix(in srgb, currentColor 3%, transparent);
+}
+
+.checklistHead {
+  margin-bottom: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.checklistSummary {
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.checklistSummary.is-pass {
+  background: rgba(22, 163, 74, 0.16);
+  color: #16a34a;
+}
+
+.checklistSummary.is-pending {
+  background: rgba(217, 119, 6, 0.16);
+  color: #d97706;
+}
+
+.stageList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.stageCard {
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.stageCard:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.stageBtn {
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 11px 12px;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stageTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stageNum {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.stageTitle {
+  font-size: 0.92rem;
+  flex: 1;
+}
+
+.stageBadge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.stageDetail {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  opacity: 0.85;
+}
+
+.stage-pass {
+  border-color: rgba(22, 163, 74, 0.45);
+}
+.stage-pass .stageNum,
+.stage-pass .stageBadge {
+  background: rgba(22, 163, 74, 0.16);
+  color: #16a34a;
+}
+
+.stage-fail {
+  border-color: rgba(220, 38, 38, 0.5);
+}
+.stage-fail .stageNum,
+.stage-fail .stageBadge {
+  background: rgba(220, 38, 38, 0.16);
+  color: #dc2626;
+}
+
+.stage-pending {
+  border-color: rgba(217, 119, 6, 0.48);
+}
+.stage-pending .stageNum,
+.stage-pending .stageBadge {
+  background: rgba(217, 119, 6, 0.16);
+  color: #d97706;
+}
+
+.stage-ready {
+  border-color: rgba(135, 113, 255, 0.65);
+}
+.stage-ready .stageNum,
+.stage-ready .stageBadge {
+  background: rgba(135, 113, 255, 0.18);
+  color: #8771ff;
+}
+
+.stage-locked {
+  opacity: 0.72;
+}
+.stage-locked .stageBadge {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
