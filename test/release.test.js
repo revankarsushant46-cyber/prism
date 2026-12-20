@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { initial, update } = require("../src/state");
 const { demo } = require("../src/review");
 const { example } = require("../src/rails");
-const { decision, plan, explain } = require("../src/release");
+const { checklist, decision, plan, explain } = require("../src/release");
 const save = (s, csv) =>
   update(s, { type: "save", version: s.version, csv }, "test");
 test("no board or unreadable data cannot release", () => {
@@ -104,4 +104,89 @@ test("overlapping issue updates rejected and lock released after failure", async
     }),
   );
   assert.equal(await locked(kvs, 4, () => 2), 2);
+});
+
+test("checklist locks all stages when board is missing or unreadable", () => {
+  for (const b of [undefined, {}]) {
+    const c = checklist(b);
+    assert.equal(c.ready, false);
+    assert.equal(c.completed, 0);
+    assert.equal(c.total, 3);
+    assert.deepEqual(
+      c.stages.map((st) => st.status),
+      ["fail", "locked", "locked"],
+    );
+  }
+});
+
+test("checklist blocks stage 1 on overloaded rail and locks approval", () => {
+  const c = checklist(save(initial(), example));
+  assert.equal(c.ready, false);
+  assert.equal(c.stages[0].status, "fail");
+  assert.match(c.stages[0].detail, /BT1/);
+  assert.equal(c.stages[2].status, "locked");
+});
+
+test("checklist marks stage 1 pending when engineering inputs are missing", () => {
+  const missingThermal = [
+    "Reference,MPN,Load_mA,Limit_mA,Mass_g,Loss_W,Theta_C_W",
+    "U1,REG-900,,900,10,1.8,",
+    "U2,MCU-32,280,,18,,",
+  ].join("\n");
+  const c = checklist(save(initial(), missingThermal));
+  assert.equal(c.ready, false);
+  assert.equal(c.stages[0].status, "pending");
+  assert.equal(c.stages[2].status, "locked");
+});
+
+test("checklist passes stage 1 while discipline reviews remain pending", () => {
+  let s = save(initial(), demo.fix);
+  let c = checklist(s);
+  assert.deepEqual(
+    c.stages.map((st) => st.status),
+    ["pass", "pending", "locked"],
+  );
+  assert.equal(c.completed, 1);
+
+  s = update(
+    s,
+    { type: "review", version: s.version, domain: "power", note: "Checked" },
+    "tester",
+  );
+  c = checklist(s);
+  assert.equal(c.stages[1].status, "pending");
+  assert.match(c.stages[1].detail, /1 \/ 3 complete/);
+  assert.equal(c.stages[2].status, "locked");
+});
+
+test("checklist transitions from ready to approved and re-locks on new revision", () => {
+  let s = save(initial(), demo.fix);
+  for (const domain of ["power", "thermal", "mechanical"])
+    s = update(
+      s,
+      { type: "review", version: s.version, domain, note: "checked" },
+      "tester",
+    );
+
+  const before = checklist(s);
+  assert.deepEqual(
+    before.stages.map((st) => st.status),
+    ["pass", "pass", "ready"],
+  );
+  assert.equal(before.completed, 2);
+  assert.equal(before.ready, false);
+
+  s = update(s, { type: "approve", version: s.version, csv: s.bom }, "tester");
+  const approved = checklist(s);
+  assert.deepEqual(
+    approved.stages.map((st) => st.status),
+    ["pass", "pass", "pass"],
+  );
+  assert.equal(approved.completed, 3);
+  assert.equal(approved.ready, true);
+
+  const stale = checklist(save(s, demo.b));
+  assert.equal(stale.ready, false);
+  assert.equal(stale.stages[0].status, "fail");
+  assert.equal(stale.stages[2].status, "locked");
 });
