@@ -32,7 +32,11 @@ function diff(c) {
     )
     .join("\n");
 }
-export function impactView(report, openForm) {
+export function impactView(
+  report,
+  openForm,
+  { snapshot, issue, example, events },
+) {
   const { tasks, changes } = report;
   const pending = tasks.filter((t) => !t.done);
   set(
@@ -133,7 +137,27 @@ export function impactView(report, openForm) {
   paint();
   $("export").onclick = () => {
     const lines = [
-      "PRISM   /   REV A → REV B",
+      "PRISM   /   " + (example || "Baseline → Candidate"),
+      (issue || "Local workspace") + " · Design R" + snapshot.revision,
+      snapshot.gate.result
+        ? "Approved in Prism"
+        : "Release held · " + snapshot.gate.errorMessage,
+      "Approval time · " +
+        (snapshot.approvedAt || "No current approval recorded"),
+      "Margins are limit minus demand. Calculated estimates only.",
+      ...snapshot.checks.map(
+        (c) =>
+          c.label +
+          " · " +
+          (c.margin == null
+            ? "unknown"
+            : Number(c.margin.toFixed(3)) + " " + c.unit + " margin"),
+      ),
+      "RECENT EVENTS (up to 30)",
+      ...events.map((e) =>
+        [e.at, e.type, e.state, "v" + e.version].join(" · "),
+      ),
+      "",
       "Saved design · " + report.state + " · record " + report.version,
       new Date().toISOString(),
       "",

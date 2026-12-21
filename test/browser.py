@@ -6,12 +6,19 @@ with sync_playwright() as pw:
  p=b.new_page(viewport={'width':1280,'height':950})
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
- p.goto('http://127.0.0.1:3000/')
+ p.goto(os.getenv('PRISM_TEST_URL','http://127.0.0.1:3000/'))
  p.set_default_timeout(2500)
  def check(want):
   assert p.inner_text('#state')==want,(want,p.inner_text('#state'),errors)
  def click(id):p.click('#'+id)
  check('Blocked')
+ for width in [375,510,760,900]:
+  p.set_viewport_size({'width':width,'height':950})
+  assert p.evaluate('document.documentElement.scrollWidth <= innerWidth && Array.from(document.querySelectorAll(".stageBtn")).every(b=>b.scrollWidth<=b.clientWidth)'),width
+ p.set_viewport_size({'width':1280,'height':950})
+ p.locator('.stageBtn').first.click()
+ assert p.is_visible('#releaseDialog')
+ click('releaseClose')
  click('gate');assert '800 / 700 mA' in p.inner_text('#releaseBody');click('releaseClose')
  click('compare');assert 'Current margin' in p.inner_text('#releaseBody');click('releaseClose')
  click('eco');assert p.locator('.taskLabel').count()==3
@@ -93,6 +100,11 @@ with sync_playwright() as pw:
  click('editor');assert p.locator('#limits input').first.input_value()=='40'
  click('close');click('newBoard');assert p.locator('#linksPreview button').count()==3
  click('close')
+ click('dual');click('submit');check('Blocked')
+ assert '3,648.8 / 3,000' in p.inner_text('#releaseFacts')
+ assert '236.3 / 250' in p.inner_text('#releaseFacts')
+ click('dual');p.select_option('#pdbCandidate','c');click('submit');check('Review required')
+ assert '1.7 g margin' in p.inner_text('#releaseFacts')
  assert not errors,errors
  print('Browser checks passed')
  b.close()

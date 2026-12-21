@@ -25,14 +25,19 @@
           <div class="eyebrow" id="issue">
             HW-1 &nbsp; / &nbsp; ELECTRICAL REVIEW
           </div>
-          <h1>Power distribution board</h1>
+          <h1 id="boardTitle">Power distribution board</h1>
         </div>
         <div class="line">
           <button id="newBoard">New design</button
+          ><button id="dual">Dual battery</button
           ><button id="battery">Multi-rail demo</button
           ><button id="import"><i data-lucide="upload"></i>Import BOM</button>
         </div>
       </div>
+      <p id="readOnly" hidden>
+        Read only · Ask the project admin for Edit Issues permission to save or
+        sign off.
+      </p>
       <p id="message" role="status"></p>
       <aside>
         <i data-lucide="shield-alert"></i>
@@ -54,6 +59,11 @@
         class="releaseChecklist"
         aria-label="Three-stage release checklist"
       ></section>
+      <div id="releaseFacts" aria-label="Saved engineering values"></div>
+      <p class="signoffHint">
+        Record sign-offs in Change impact. Closing a Jira subtask alone does not
+        record a review.
+      </p>
       <section id="network" hidden>
         <div class="line">
           <h2>Power distribution</h2>
@@ -96,7 +106,8 @@
         </div>
         <div class="map">
           <div class="origin">
-            <small>REV A → REV B</small><strong id="changedParts"></strong
+            <small>BASELINE → CANDIDATE</small
+            ><strong id="changedParts"></strong
             ><select id="pick" aria-label="Trace a component"></select
             ><span id="difference"></span>
           </div>
@@ -150,7 +161,7 @@
             </div>
             <p id="impact" aria-live="polite"></p>
             <small
-              >Simulation only. Release checks use the saved Rev B
+              >Simulation only. Release checks use the saved candidate
               design.</small
             >
           </div>

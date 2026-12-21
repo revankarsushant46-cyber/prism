@@ -1,6 +1,11 @@
-# Prism 0.6 · PCB change review
+# Prism 0.7 · PCB change review
 
 ## Start here
+
+For a fresh issue, try **Dual battery**. Compare B against the baseline, check the failing supply margin, then try C and verify all affected disciplines. This replaces the current board and budgets. Read [example assumptions](examples/dual-battery-pdb/README.md) and [team release steps](CODEGEIST.md).
+
+Prism checks each user's Jira access. A subtask without its own saved design offers a link to the visible parent. Existing child designs remain independent. Initial reads time out after nine seconds and offer Retry. The application cannot show that message if the host never loads the iframe or its JavaScript.
+
 
 Run `npm ci`, `npm test`, then `npm run build` with Node 22 or 24. Open dist/index.html locally or run `python3 -m http.server 3000 --directory dist`. With the server running, `python test/browser.py` uses Playwright and /usr/bin/chromium. Set FIREFOX=1 to exercise Playwright Firefox.
 
@@ -57,7 +62,7 @@ All peaks coincide. Use a peak envelope and current limit appropriate to the sam
 The earlier U1-only schema stays available for legacy files. Its load field is a single simultaneous demand and its thermal calculation uses supplied loss. Convert to the extended schema to distinguish steady and peak operation.
 
 ## Forge development
-The static directory is the Forge Custom UI bundle. Register a new app using the Forge CLI with forge register and ensure the placeholder app ID in manifest.yml is replaced by your own. With a logged-in Forge CLI, run forge lint, forge deploy -e development and forge install -e development on a Jira test site. Open Prism from the issue actions. Rebuild before deploying changes.
+The static directory is the Forge Custom UI bundle. The manifest contains the team’s existing app ID. Preserve it for team deployments. Independent forks need their own registration. With a logged-in Forge CLI, run forge lint, forge deploy -e development and forge install -e development on a Jira test site. Open Prism from the issue actions. Rebuild before deploying changes.
 
 The resolver stores a shared record per issue in Forge KVS. It checks Jira permissions and uses version checks and a short per-issue lock to reduce conflicting edits. History is limited to 30 events. Any issue editor can sign off. This prototype does not enforce independent approval or certify board safety.
 
@@ -72,4 +77,4 @@ The Rovo agent, skill and MCP module use the same read-only audit action. Linked
 ## Change impact and Rovo
 The impact panel compares BOM fields to the demo baseline. U1 changes can trigger electrical, mechanical and thermal verification. Changes to other U-numbered part numbers also prompt a firmware check. These are configurable heuristics in src/impact.js. They do not establish actual firmware or layout compatibility. Reviewers record notes before sign-off. Only checks with unchanged inputs carry over. Export review saves a plain-text summary for the current revision.
 
-The read-only Prism PCB Reviewer uses prism-audit to resolve the Jira key as the current user and fetch saved checks. After registering and deploying, save a revision in a test issue before asking Rovo to review it. Validate access with two Jira users with different issue permissions. The unit suite uses simulated Jira and KVS responses. No live Rovo session has been tested.
+The read-only Prism PCB Reviewer uses prism-audit to resolve the Jira key as the current user and fetch saved checks. After deploying, save a revision in a test issue before asking Rovo to review it. Validate access with two Jira users with different issue permissions. The unit suite uses simulated Jira and KVS responses. The team previously demonstrated Rovo on v0.6. Retest after deployment.

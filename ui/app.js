@@ -1,3 +1,6 @@
+import { choosePdb, exampleLabel } from "./pdb";
+import { evidence } from "../src/evidence";
+import { startPanel } from "./start.mjs";
 import { releasePanel } from "./release";
 import { editor, mapBoard } from "./studio";
 import { showRails, importer } from "./rails";
@@ -30,13 +33,16 @@ const format = (n) =>
   n == null ? "—" : Number(n.toFixed(2)).toLocaleString("en-US");
 async function transact(op) {
   if (op) {
+    if (state.canEdit === false)
+      throw Error("Edit Issues permission required.");
     op.version = state.version;
     baseline = false;
   }
   if (FORGE) {
     const { invoke, view } = await import("@forge/bridge");
     const ctx = await view.getContext();
-    issue = ctx.extension.issue.key;
+    if (issue && ctx.extension.issue.key !== issue)
+      throw Error("Issue changed. Reload this panel.");
     state = await invoke("board", op || { type: "read" });
   } else {
     let saved;
@@ -65,9 +71,49 @@ function render() {
     (issue || "HW-1") + "  /  " + (imported ? "IMPORTED BOM" : "DEMO BOARD"),
   );
   const report = summary(state);
+  const snapshot = evidence(state, report);
+  const example = exampleLabel(state);
+  text(
+    "boardTitle",
+    example ||
+      (imported ? "Board engineering review" : "Power distribution board"),
+  );
+  if (example) text("issue", (issue || "Local") + " / ILLUSTRATIVE EXAMPLE");
+  const facts = $("releaseFacts");
+  facts.replaceChildren(
+    ...snapshot.checks.map((c) => {
+      const el = document.createElement("div"),
+        value = document.createElement("strong"),
+        title = document.createElement("span"),
+        detail = document.createElement("small");
+      el.className = "fact " + c.status;
+      title.textContent = c.label;
+      value.textContent =
+        format(c.value) + " / " + format(c.max) + " " + c.unit;
+      detail.textContent =
+        (c.margin == null
+          ? "Missing input"
+          : (c.margin >= 0 ? "+" : "") +
+            format(c.margin) +
+            " " +
+            c.unit +
+            " margin") +
+        (c.unit === "°C"
+          ? " · " + format(report.rules.ambient) + " °C ambient"
+          : "");
+      el.append(title, value, detail);
+      return el;
+    }),
+  );
   r.state = report.state;
   const open = report.tasks.filter((t) => !t.done);
-  impactView(report, openForm);
+  $("readOnly").hidden = state.canEdit !== false;
+  impactView(report, openForm, {
+    snapshot,
+    issue,
+    example,
+    events: state.events || [],
+  });
   releasePanel(state, report, issue);
   text("state", r.state);
   showRails(r, state);
@@ -143,8 +189,8 @@ function render() {
       : {
           Blocked: "Resolve the highlighted limits before approval.",
           "Review required":
-            "All checks pass. Rev B needs electrical sign-off.",
-          Approved: "Electrical review recorded for this revision.",
+            "All checks pass. Final revision approval is pending.",
+          Approved: "This revision has been approved.",
           "Data needed": "Complete missing part, load, mass or thermal data.",
         }[r.state],
   );
@@ -160,14 +206,14 @@ function render() {
   if (needs)
     text(
       "why",
-      "Engineering limits pass. Complete the remaining reviews to approve Rev B.",
+      "Engineering limits pass. Complete the remaining reviews to approve this revision.",
     );
   text(
     "action",
     r.state === "Approved"
       ? "Revision approved"
       : r.state === "Review required"
-        ? "Approve Rev B"
+        ? "Approve revision"
         : power.status === "fail" && !imported
           ? "Try 900 mA regulator →"
           : "Edit BOM",
@@ -185,8 +231,8 @@ function render() {
       : r.state === "Review required"
         ? confirmOp(
             "approve",
-            "Approve Rev B?",
-            "Record an electrical review for this exact BOM.",
+            "Approve revision?",
+            "Approve this exact saved revision after reviewing the evidence.",
           )
         : power.status === "fail" && !imported
           ? swap()
@@ -224,7 +270,7 @@ function render() {
       [
         "Ref",
         "Rev A part",
-        "Rev B part",
+        "Candidate part",
         ...(r.rails
           ? ["Role", "Rail", "Steady (mA)", "Peak (mA)"]
           : ["Load (mA)"]),
@@ -262,6 +308,19 @@ function render() {
     }
   }
   $("table").replaceChildren(table);
+  for (const id of [
+    "dual",
+    "newBoard",
+    "battery",
+    "import",
+    "reset",
+    "swap",
+    "seed",
+    "editor",
+    "verify",
+  ])
+    $(id).disabled = state.canEdit === false;
+  if (state.canEdit === false && !needs) action.disabled = true;
 }
 function openForm(title, html, label, fn) {
   text("dialogTitle", title);
@@ -274,6 +333,7 @@ function openForm(title, html, label, fn) {
 function edit() {
   importer(state, openForm);
 }
+$("dual").onclick = () => choosePdb(openForm);
 $("newBoard").onclick = () => editor(state, openForm, true);
 $("battery").onclick = () => importer(state, openForm, true);
 function swap() {
@@ -397,4 +457,10 @@ createIcons({
   icons: { ShieldAlert, ZoomIn, Download, Upload, ArrowLeftRight, RotateCcw },
 });
 bindTree();
-transact().catch(showError);
+if (FORGE)
+  startPanel((key, data) => {
+    issue = key;
+    state = data;
+    render();
+  });
+else transact().catch(showError);

@@ -153,7 +153,7 @@ function checklist(s) {
     const completed = stages.filter((st) => st.status === "pass").length;
     return {
       revision: rev,
-      ready: completed === 3,
+      ready: completed === 3 && decision(s).result,
       completed,
       total: 3,
       stages,

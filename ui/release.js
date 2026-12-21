@@ -27,7 +27,9 @@ function renderChecklist(state) {
       unsavedForge
         ? "Unsaved demo · Save to enable Jira release"
         : info.ready
-          ? "Ready for Jira release (3 / 3)"
+          ? FORGE
+            ? "Ready for Jira release (3 / 3)"
+            : "Local review approved (3 / 3)"
           : info.completed + " / " + info.total + " stages complete",
       "checklistSummary " +
         (unsavedForge ? "is-pending" : info.ready ? "is-pass" : "is-pending"),
@@ -66,6 +68,9 @@ function renderChecklist(state) {
       if (stage.id === "checks") {
         $("gate")?.click();
       } else if (stage.id === "reviews") {
+        const pick = $("pick");
+        pick.value = "";
+        pick.onchange();
         $("impactPanel")?.scrollIntoView({
           behavior: "smooth",
           block: "start",
@@ -102,7 +107,7 @@ export function releasePanel(state, report, issue) {
           prompt:
             "Review " +
             issue +
-            ". Explain the saved margins, open reviews, and related Jira keys.",
+            ". Report the saved revision and gate first. Explain the limiting component, signed margins, affected reviews and next action. Separate assumptions from saved results.",
         });
       } catch (e) {
         $("message").textContent = e.message;
@@ -160,7 +165,7 @@ export function releasePanel(state, report, issue) {
     show("Revision comparison");
     const old = analyze(state.base, state.base, null, state.rules);
     const grid = node("div", "", "revGrid");
-    for (const heading of ["Engineering check", "Rev A", "Rev B"])
+    for (const heading of ["Engineering check", "Baseline", "Candidate"])
       grid.append(node("b", heading));
     const labels = ["Current margin", "Component mass", "Highest junction"];
     for (const [i, label] of labels.entries()) {
@@ -243,6 +248,11 @@ export function releasePanel(state, report, issue) {
       ),
       status = node("p", "");
     status.setAttribute("role", "status");
+    if (FORGE && state.canEdit === false) {
+      run.disabled = true;
+      status.textContent =
+        "Edit Issues permission required to create subtasks.";
+    }
     run.onclick = async () => {
       const domains = selections.filter((b) => b.checked).map((b) => b.value);
       if (!domains.length) {

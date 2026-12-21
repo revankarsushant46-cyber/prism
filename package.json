@@ -1,6 +1,6 @@
 {
   "name": "prism",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "",
   "main": "index.js",
   "directories": {
@@ -9,12 +9,13 @@
   "scripts": {
     "test": "node --test",
     "build": "node build.mjs",
-    "check": "node scripts/check.cjs"
+    "check": "node scripts/check.cjs",
+    "verify": "npm test && npm run build && npm run check -- examples/ci && forge lint",
+    "deploy:dev": "npm run verify && forge deploy -e development"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "@forge/api": "^8.6.1",
     "@forge/bridge": "^7.5.1",

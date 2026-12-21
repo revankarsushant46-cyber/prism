@@ -1380,7 +1380,9 @@ dialog:has(#mapper) {
   border-radius: 10px;
   border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
   background: color-mix(in srgb, currentColor 3%, transparent);
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .stageCard:hover {
@@ -1482,4 +1484,192 @@ dialog:has(#mapper) {
 }
 .stage-locked .stageBadge {
   background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* Issue panel gets its own width, independent of the Jira browser window. */
+.loadCard {
+  width: min(94%, 620px);
+  margin: 24px auto;
+  display: grid;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.loadCard button {
+  justify-self: start;
+}
+#readOnly,
+.signoffHint {
+  color: #44546f;
+  font-size: 13px;
+  margin: 10px 0 16px;
+}
+#readOnly {
+  padding: 10px;
+  background: #fff1ce;
+  border-radius: 8px;
+}
+#releaseFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 10px;
+}
+.fact {
+  background: white;
+  border: 1px solid #dce1ec;
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.fact span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #47516c;
+}
+.fact strong {
+  display: block;
+  margin: 5px 0 3px;
+  font-size: clamp(15px, 2vw, 19px);
+  letter-spacing: -0.4px;
+}
+.fact.pass small,
+.stage-pass .stageNum,
+.stage-pass .stageBadge,
+.checklistSummary.is-pass {
+  color: #006348;
+}
+.fact.fail small,
+.stage-fail .stageNum,
+.stage-fail .stageBadge {
+  color: #ac2630;
+}
+.fact.fail {
+  border-color: #ebadb3;
+  background: #fff8f7;
+}
+.fact.unknown small,
+.stage-pending .stageNum,
+.stage-pending .stageBadge,
+.checklistSummary.is-pending {
+  color: #814800;
+}
+.stage-ready .stageNum,
+.stage-ready .stageBadge {
+  color: #4e39aa;
+}
+.stage-locked {
+  opacity: 1;
+  background: #f5f6fa;
+}
+.stage-locked .stageBadge {
+  color: #424d66;
+}
+.stageBtn {
+  white-space: normal;
+  min-width: 0;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+.stageTop {
+  flex-wrap: wrap;
+}
+.stageTitle,
+.stageDetail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stageTitle {
+  flex-basis: 110px;
+}
+.stageNum {
+  flex-shrink: 0;
+}
+.stageList {
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+}
+.releaseChecklist {
+  background: #fff;
+  border-color: #dfe1e9;
+  margin-bottom: 10px;
+}
+.checklistHead strong {
+  font-size: 15px;
+}
+.stageDetail {
+  color: #44546f;
+  opacity: 1;
+}
+#releaseBar {
+  gap: 6px;
+}
+#dual {
+  background: #edebff;
+  color: #4539a9;
+  border-color: #d2cdf7;
+}
+#action,
+.loadCard button {
+  white-space: normal;
+}
+#message:empty {
+  display: none;
+}
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid #765ae2;
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  header div {
+    height: 48px;
+  }
+  main {
+    padding: 16px 0;
+  }
+  main > .line:first-child .line {
+    gap: 6px;
+    justify-content: flex-start;
+  }
+  main > .line:first-child button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .stageBtn {
+    padding: 10px;
+  }
+  .stageList {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .stageTop {
+    gap: 5px;
+  }
+  .stageDetail {
+    font-size: 12px;
+  }
+  .fact {
+    padding: 10px;
+  }
+  #releaseFacts {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .fact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    justify-content: space-between;
+  }
+  .fact strong,
+  .fact small {
+    margin: 0;
+  }
+  .fact small {
+    width: 100%;
+  }
+  #releaseBar button {
+    white-space: normal;
+  }
 }

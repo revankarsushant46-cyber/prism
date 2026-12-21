@@ -2,7 +2,7 @@ import Resolver from "@forge/resolver";
 import api, { route } from "@forge/api";
 import { kvs } from "@forge/kvs";
 import { initial, update } from "./state";
-const { decision, explain, revision } = require("./release");
+const { decision, explain } = require("./release");
 const { locked, createReviews } = require("./jira");
 export async function validateRelease(args) {
   const id = args?.issue?.id;
@@ -21,22 +21,20 @@ const resolver = new Resolver();
 resolver.define("board", async ({ payload, context }) => {
   const id = context.extension?.issue?.id;
   if (!id || !context.accountId) throw Error("Jira issue context required.");
-  const visible = await api
-    .asUser()
-    .requestJira(route`/rest/api/3/issue/${id}?fields=summary`);
-  if (!visible.ok) throw Error("Issue unavailable.");
-  const result = await api
-    .asUser()
-    .requestJira(
-      route`/rest/api/3/mypermissions?issueId=${id}&permissions=BROWSE_PROJECTS,EDIT_ISSUES`,
-    );
-  if (!result.ok) throw Error("Cannot check Jira permissions.");
-  const { permissions: p } = await result.json();
-  if (!p.BROWSE_PROJECTS?.havePermission) throw Error("Issue access required.");
+  const { openIssue } = require("./access");
+  const read = payload.type === "read";
   const key = "prism:" + id;
-  if (payload.type === "read") return (await kvs.get(key)) || initial();
-  if (!p.EDIT_ISSUES?.havePermission)
-    throw Error("Edit issue permission required.");
+  const access = await openIssue({
+    id,
+    read,
+    route,
+    kvs,
+    request: (path) => api.asUser().requestJira(path),
+  });
+  if (read) {
+    if (access.parentKey) return access;
+    return { ...(access.saved || initial()), canEdit: access.canEdit };
+  }
   return locked(kvs, id, async () => {
     const saved = await kvs.get(key);
     if (payload.type === "tasks")
@@ -82,15 +80,14 @@ export async function audit(payload) {
           : link.type?.inward,
       };
     }),
-    revision: revision(record),
-    gate: decision(record),
+    ...require("./evidence").evidence(record, report),
     evidence: explain(record).map((g) => ({
       label: g.label,
       lines: g.lines.slice(0, 12),
       truncated: g.lines.length > 12,
     })),
     state: report.state,
-    checks: report.checks,
+
     missing: report.missing,
     rails: report.rails?.map(({ ref, steady, peak, limit, temp }) => ({
       ref,

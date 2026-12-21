@@ -6,6 +6,7 @@ for (const forge of [true, false]) {
   const result = await build({
     entryPoints: ["ui/app.js"],
     bundle: true,
+    loader: { ".csv": "text" },
     write: false,
     minify: true,
     target: ["chrome96", "firefox96", "safari15.4"],

@@ -1,13 +1,13 @@
 Reference,MPN,Value,Footprint,Role,Rail,InputRail,Voltage_V,MaxVoltage_V,Limit_mA,Steady_mA,Peak_mA,Efficiency_pct,Theta_C_W,Loss_W,PeakLoss_W,Mass_g,Rds_on_mOhm
-BT1,INR18650-25R-2S,7.4V 2S Li-Ion,Pack-2S,source,BAT,,6.0,8.4,3000,,,,,,,32.0,
-BT2,INR18650-25R-2S,Standby 2S Pack,Pack-2S,passive,,,,,,,,,,,,32.0,
+BT1,DEMO-PACK-3A,7.4V 2S Li-Ion,Pack-2S,source,BAT,,6.0,8.4,3000,,,,,,,104.0,
+BT2,DEMO-PACK-3A,Standby 2S Pack,Pack-2S,passive,,,,,,,,,,,,104.0,
 SW1,100SP1T1B1M1QEH,SPDT BBM Switch,Toggle-SPDT-TH,series,BAT,,,,,,,,45,,,5.5,10
 U1,TPS61089RNRR,12V Sync Boost,VQFN-HR-11,converter,12V,BAT,12,,2000,,,90,53.4,,,0.2,
 U2,TPS62162DSGT,3.3V Sync Buck,WSON-8-DSG,converter,3V3,BAT,3.3,,1000,,,89,61.8,,,0.1,
 J1,LOAD-CTRL-3V3,OBC Controller,Header-1x04,load,3V3,,,,,220,420,,,,,1.8,
 BZ1,CI12E-07T230-C-6,Status Buzzer,Buzzer-12mm-TH,load,3V3,,,,,0,35,,,,,2.2,
 D1,LTST-C190KGKT,3V3 Good LED,LED-0603,load,3V3,,,,,10,10,,,,,0.05,
-D2,LTST-C190KFKT,12V Active LED,LED-0603,load,3V3,,,,,10,10,,,,,0.05,
+D2,LTST-C190KFKT,Logic status LED,LED-0603,load,3V3,,,,,10,10,,,,,0.05,
 J2,LOAD-ACT-12V,Deploy Actuator,Molex-2Pin,load,12V,,,,,150,550,,,,,2.0,
 J3,LOAD-RW-12V,Reaction Wheel,Molex-4Pin,load,12V,,,,,450,950,,,,,3.4,
 L1,XAL5030-222MEB,2.2uH Boost Ind,Inductor-5030,passive,,,,,,,,,,,,0.45,
