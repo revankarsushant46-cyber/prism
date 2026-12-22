@@ -1,5 +1,12 @@
 // Project every side into one coordinate system. Only the callouts move.
-module.exports = function labelLayout(points, visible, available, w, h) {
+module.exports = function labelLayout(
+  points,
+  visible,
+  available,
+  w,
+  h,
+  minHeight = 0,
+) {
   const xs = points.map((p) => p.x),
     ys = points.map((p) => p.y);
   const left = Math.min(...xs),
@@ -13,6 +20,7 @@ module.exports = function labelLayout(points, visible, available, w, h) {
   );
   const width = Math.max(available, cols * w);
   const rows = Math.max(
+    Math.ceil(minHeight / h),
     Math.ceil(points.length / cols),
     Math.ceil(Math.max(280, Math.min(480, width * 0.62)) / h),
   );

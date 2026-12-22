@@ -4072,3 +4072,87 @@ main[data-page="power"] #railInfo small {
     grid-template-columns: 100%;
   }
 }
+#layout > .line h2 {
+  margin-right: auto;
+}
+#layout > .line {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.boardKey {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.mapViewport {
+  max-height: 720px;
+}
+.stageMap {
+  background: #17141e;
+}
+.pcbCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+}
+.stageMap .mapLink:before,
+.stageMap button:after {
+  display: none;
+}
+.stageMap button {
+  padding: 2px 5px;
+  font: 600 12px monospace;
+  min-height: 20px;
+  color: white;
+  border-radius: 4px;
+  background: #321629e8;
+  border-color: #ffd8df66;
+}
+.stageMap button.bottom {
+  color: #b5edff;
+  border-color: #89dbfb;
+}
+.stageMap button[aria-pressed="true"] {
+  background: #ffc976;
+  color: #31172b;
+  outline: 0;
+  border-color: #ffc976;
+}
+.stageMap button[aria-pressed="true"]:hover {
+  background: #ffc976;
+}
+.pcbPlot {
+  min-width: 0;
+}
+.railLegend {
+  display: flex;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  background: #17141e;
+  color: #fcf0f4;
+  font: 12px monospace;
+  padding: 10px 16px;
+  border-radius: 0 0 12px 12px;
+}
+.railLegend:empty,
+.stageMap.noLabels button,
+.stageMap.noLabels .mapLink {
+  display: none;
+}
+.railLegend span:before {
+  content: "";
+  display: inline-block;
+  border-top: 2px dashed var(--keyColor);
+  width: 24px;
+  margin: 0 8px 4px 0;
+}
+.pcbPlot:has(.railLegend:not(:empty)) .mapViewport {
+  border-radius: 12px 12px 0 0;
+}
+#layout .line button[aria-pressed="true"] {
+  background: #762342;
+  color: #fff;
+}

@@ -125,10 +125,13 @@ function extract(raw) {
     ...[...parts.values()].map((p) => keys.map((k) => p[k] ?? "")),
   ]);
   parseExtended(csv);
-  const pos = positions.length
+  let pos = positions.length
     ? CSV.unparse([["Ref", "X", "Y", "Rotation", "Side"], ...positions])
     : "";
-  if (pos) placements(pos);
+  if (pos) {
+    pos = require("./pcb").embed(root, pos, one, children);
+    placements(pos);
+  }
   return { csv, pos, count: parts.size, excluded };
 }
 module.exports = { extract };

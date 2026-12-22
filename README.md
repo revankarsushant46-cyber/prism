@@ -26,7 +26,7 @@ Run `npm ci`, `npm test`, then `npm run build` with Node 22 or 24. Open dist/ind
 
 1. Choose Project settings → Multi-rail demo and apply the revision. Inspect the 6–8.4 V battery feeding two converters. Rev B lowers the supply limit from 1,800 to 1,300 mA. At 6 V, simultaneous peak demand is 1,444.44 mA.
 2. Select M1, reduce steady demand and watch VR1 temperature drop. Switch to Coincident peak and change demand. Its steady thermal estimate stays put. The simulator never signs or modifies the saved design.
-3. Open Component placement. Select a part or side. Distances are between centroids in the XY plane and the example is illustrative.
+3. Open PCB layout. Select a part or side. Distances are between centroids in the XY plane and the example is illustrative.
 4. Edit rails & limits to change design assumptions. A saved change clears final approval. Complete affected reviews with evidence, approve only when checks permit and export the review. Reset demo returns to the legacy U1 example.
 5. Custom circuit opens an editable source, converter and load. Link by matching the input rail to its driver. Click an entry in the route preview to change it. A new design replaces the current candidate, keeping the comparison baseline. Use the importer to provide your own baseline.
 
@@ -37,6 +37,8 @@ Select **Dual battery → Load candidate → View energy flow** or use **Power**
 ### Importing a real board
 
 - **Import BOM → Board file** accepts a single-sheet KiCad schematic (.kicad_sch), board (.kicad_pcb) or exported S-expression netlist (.net). Review the extracted CSV before applying. Basic fields include reference, value, MPN, footprint and named Prism custom properties. Hidden library definitions, power symbols with # references, explicit DNP and excluded components are skipped. Use an annotated, flattened netlist or CSV for hierarchical designs. Native input is limited to 8 MB and the generated CSV must fit the project limit.
+- **PCB layout** uses each import's coordinates, with an estimated boundary when no supported outline exists. CSV symbols illustrate package families. Dashed power links group consumers and series elements by rail driver. They do not establish physical wiring, switch order or copper routing. Click a shared centre to cycle parts. Use the side filter, hide labels or zoom for dense layouts.
+- Reimport a KiCad board to retain supported Edge.Cuts lines, rectangles, polygons, circles and three-point arcs, front/back straight copper segments, vias and simplified pads. The preview omits zones, inner-layer routing and other unsupported primitives. Imports above 120,000 characters of combined preview and centroid data fall back to placements with a warning. Use KiCad for clearance, routing and manufacturing checks.
 - PCB footprints supply placement coordinates in millimetres. Prism flips the KiCad board Y axis so positive Y points up. Check side and orientation before use. Electrical roles, ratings, load profiles and connectivity require review. Open **Power → Edit rails & limits** to complete them.
 - **Photo tagging** accepts a PNG, JPEG or WebP up to 8 MB. Click a component on the image, enter its reference plus a value or MPN and choose **Add part**. Select **Finish tagging** to review the draft CSV. The photo and markers stay local and temporary. This is manual identification. No ratings, scale or physical coordinates are inferred.
 

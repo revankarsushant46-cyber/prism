@@ -17,6 +17,8 @@ function button(text, click) {
 export const samplePos =
   "# Units = mm\n# Ref Val Package PosX PosY Rot Side\nBT1 Pack JST 6 24 90 top\nSW1 SW SO8 22 32 0 top\nVR1 Boost QFN 40 30 90 top\nVR2 Buck SO8 40 11 0 top\nM1 Motor JST 73 30 0 top\nU8 Logic QFN 66 11 45 top\nL1 Coil SMD 48 30 0 bottom";
 import labelLayout from "../src/label-layout";
+import { paint, railColor } from "./pcb";
+import { geometry, connections } from "../src/pcb";
 let mapObserver;
 export function mapBoard(state, r) {
   mapObserver?.disconnect();
@@ -34,26 +36,99 @@ export function mapBoard(state, r) {
   for (const name of ["Both sides", "top", "bottom"])
     layer.add(new Option(name, name));
   const header = node("div", "", "line");
-  header.append(node("h2", "Component placement"), layer);
+  const data = geometry(state.positions);
+  const edges = data.some((d) =>
+    ["line", "rect", "arc", "circle"].includes(d[0]),
+  );
+  let guides = !data.length && points.length <= 60;
+  let zoom = 1;
+  let labels = points.length <= 90;
+  const labelToggle = button("Labels", () => {
+    labels = !labels;
+    draw();
+  });
+  const legend = node("div", "", "railLegend");
+  const toggle = button("Power links", () => {
+    guides = !guides;
+    draw();
+  });
+  toggle.hidden = !connections(r.rows).length;
+  const plus = button("+", () => {
+    zoom = Math.min(4, zoom * 2);
+    draw();
+  });
+  const minus = button("−", () => {
+    zoom = Math.max(1, zoom / 2);
+    draw();
+  });
+  plus.setAttribute("aria-label", "Zoom in on PCB");
+  minus.setAttribute("aria-label", "Zoom out of PCB");
+  header.append(
+    node("h2", "PCB layout"),
+    toggle,
+    labelToggle,
+    minus,
+    plus,
+    layer,
+  );
+  const info = node("small", "");
+  const key = node("div", "", "boardKey");
   const stage = node("div", "", "stageMap");
   const viewport = node("div", "", "mapViewport");
   viewport.append(stage);
-  panel.append(viewport, detail);
-  root.append(
-    header,
-    panel,
-    node(
-      "small",
-      "Dots show exact centres in top view. Dashed labels mark the underside. Shared centres do not establish physical contact.",
-    ),
-  );
+  const plot = node("div", "", "pcbPlot");
+  plot.append(viewport, legend);
+  panel.append(plot, detail);
+  root.append(header, key, panel, info);
   let selected;
   function draw() {
     mapObserver?.disconnect();
     const visible = points.filter(
       (p) => layer.selectedIndex === 0 || p.side === layer.value,
     );
-    stage.replaceChildren();
+    labelToggle.setAttribute("aria-pressed", String(labels));
+    stage.classList.toggle("noLabels", !labels);
+    legend.replaceChildren();
+    const refs = new Set(visible.map((p) => p.ref));
+    const allLinks = connections(r.rows);
+    if (guides) {
+      const rails = [...new Set(allLinks.map((link) => link[2]))];
+      rails.forEach((rail, i) => {
+        if (
+          !allLinks.some(
+            ([a, b, k]) => rail === k && refs.has(a) && refs.has(b),
+          )
+        )
+          return;
+        const item = node("span", rail);
+        item.style.setProperty("--keyColor", railColor(i));
+        legend.append(item);
+      });
+    }
+    toggle.setAttribute("aria-pressed", String(guides));
+    plus.disabled = zoom === 4;
+    minus.disabled = zoom === 1;
+    key.textContent =
+      (edges ? "KiCad edge geometry" : "Estimated outline") +
+      "  ·  Top view  ·  " +
+      visible.length +
+      " placements" +
+      (data.some((d) => d[0] === "pad")
+        ? "  ·  KiCad pads"
+        : "  ·  Symbolic packages");
+    info.textContent =
+      (state.positions.startsWith("#GEOMETRY_LIMIT")
+        ? "Large KiCad board. Only placements were retained. "
+        : "") +
+      (data.length
+        ? "KiCad preview shows supported geometry only. Verify routing in KiCad. "
+        : "Component centres are to scale. Package sizes and outline are illustrative. ") +
+      (guides && !toggle.hidden
+        ? "Dashed lines show rail relationships, not copper. "
+        : "") +
+      "Dashed labels indicate the underside.";
+    const canvas = node("canvas", "", "pcbCanvas");
+    stage.replaceChildren(canvas);
     select.replaceChildren();
     detail.replaceChildren();
     if (!visible.length) {
@@ -63,6 +138,7 @@ export function mapBoard(state, r) {
     const btns = new Map();
     function choose(p) {
       selected = p;
+      if (viewport.clientWidth) arrange();
       select.value = p.ref;
       const shared = visible.filter(
         (q) => q !== p && q.x === p.x && q.y === p.y,
@@ -92,6 +168,12 @@ export function mapBoard(state, r) {
               ),
             ]
           : []),
+        node(
+          "p",
+          [part?.footprint, part?.role, part?.input, part?.rail]
+            .filter(Boolean)
+            .join(" · "),
+        ),
         node("small", "NEAREST PLACEMENTS"),
       );
       visible
@@ -140,7 +222,69 @@ export function mapBoard(state, r) {
       const buttons = [...btns.values()];
       const w = Math.max(...buttons.map((b) => b.offsetWidth)) + 14;
       const h = Math.max(...buttons.map((b) => b.offsetHeight)) + 18;
-      const layout = labelLayout(points, visible, viewport.clientWidth, w, h);
+      const width = Math.max(260, viewport.clientWidth) * zoom;
+      const height =
+        Math.round(Math.max(440, Math.min(620, viewport.clientWidth * 0.83))) *
+        zoom;
+      const layout = labels
+        ? labelLayout(points, visible, width, w, h, height)
+        : { width, height, labels: [] };
+      const { marks, size } = paint(
+        canvas,
+        points,
+        visible,
+        r.rows,
+        data,
+        selected,
+        layout.width,
+        layout.height,
+        guides,
+        (ref) => choose(visible.find((p) => p.ref === ref)),
+      );
+      const placed = [];
+      const offsets = [
+        [0, -1],
+        [0, 1],
+        [1, 0],
+        [-1, 0],
+        [1, -1],
+        [-1, -1],
+        [1, 1],
+        [-1, 1],
+      ];
+      let compact = labels && visible.length <= 90;
+      for (const m of marks) {
+        if (!compact) break;
+        const cxGap = size * 0.63 + w / 2,
+          cyGap = size * 0.63 + h / 2 - 4;
+        const loc = offsets
+          .map(([i, j]) => ({ cx: m.x + i * cxGap, cy: m.y + j * cyGap }))
+          .find(
+            ({ cx, cy }) =>
+              cx >= w / 2 &&
+              cy >= h / 2 &&
+              cx < layout.width - w / 2 &&
+              cy < layout.height - h / 2 &&
+              !placed.some(
+                (q) =>
+                  Math.abs(q.cx - cx) < w - 6 && Math.abs(q.cy - cy) < h - 10,
+              ) &&
+              !marks.some(
+                (q) =>
+                  Math.abs(q.x - cx) < cxGap - 3 &&
+                  Math.abs(q.y - cy) < cyGap - 3,
+              ),
+          );
+        if (loc) placed.push(loc);
+        else compact = false;
+      }
+      layout.labels.forEach((l, i) =>
+        Object.assign(
+          l,
+          { x: marks[i].x, y: marks[i].y },
+          compact ? placed[i] : {},
+        ),
+      );
       stage.style.width = layout.width + "px";
       stage.style.height = layout.height + "px";
       layout.labels.forEach(({ x, y, cx, cy }, i) => {
@@ -151,7 +295,13 @@ export function mapBoard(state, r) {
         Object.assign(mark.style, {
           left: x + "px",
           top: y + "px",
-          width: Math.hypot(cx - x, cy - y) + "px",
+          width: Math.max(0, Math.hypot(cx - x, cy - y) - size * 0.62) + "px",
+          marginLeft:
+            ((cx - x) / Math.max(1, Math.hypot(cx - x, cy - y))) * size * 0.62 +
+            "px",
+          marginTop:
+            ((cy - y) / Math.max(1, Math.hypot(cx - x, cy - y))) * size * 0.62 +
+            "px",
           transform: "rotate(" + Math.atan2(cy - y, cx - x) + "rad)",
         });
       });
