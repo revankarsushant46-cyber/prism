@@ -148,8 +148,8 @@ dialog {
   background: #ffebea !important;
 }
 #state.good {
-  color: #00775e;
-  background: #dff8f0;
+  color: #5e192f;
+  background: #f7e0e8;
 }
 #drawing {
   margin: 18px 0;
@@ -183,7 +183,7 @@ small {
 }
 .track div {
   height: 100%;
-  background: #15967f;
+  background: #872444;
   border-radius: 5px;
 }
 .fail .track div {
@@ -347,9 +347,9 @@ aside:not([data-status="Blocked"]) {
   border-color: #c0cfec;
 }
 aside[data-status="Approved"] {
-  background: #ecf9f3;
-  color: #046847;
-  border-color: #98d8bd;
+  background: #f9ecf0;
+  color: #55172b;
+  border-color: #d898ad;
 }
 aside svg {
   flex-shrink: 0;
@@ -443,7 +443,7 @@ section {
 }
 .metric span:before {
   content: "✓";
-  color: #00866b;
+  color: #6a1c35;
   margin-right: 9px;
   font-weight: 800;
 }
@@ -460,7 +460,7 @@ section {
   margin-top: 13px;
 }
 .track div {
-  background: #139276;
+  background: #822342;
 }
 .fail .track div {
   background: #eb5c43;
@@ -606,7 +606,7 @@ tr.changed td.change {
 }
 .supply b {
   font-size: 13px;
-  color: #69e8c0;
+  color: #db7697;
   margin-top: 10px;
 }
 .supply .hot {
@@ -620,7 +620,7 @@ tr.changed td.change {
   align-self: stretch;
 }
 #links .lit {
-  stroke: #9cdac2;
+  stroke: #da9cb0;
 }
 #links .pulse {
   stroke: var(--tint);
@@ -657,11 +657,11 @@ tr.changed td.change {
   padding: 10px 12px;
 }
 #loads button:hover {
-  border-color: #9cdac2;
+  border-color: #da9cb0;
 }
 #loads button[aria-pressed="true"] {
   background: var(--accent);
-  border-color: #9cdac2;
+  border-color: #da9cb0;
   box-shadow: 0 0 0 2px #9186ff32;
 }
 #loads b {
@@ -883,7 +883,7 @@ tr.changed td.change {
   position: absolute;
   left: 100%;
   width: 36px;
-  border-top: 2px dashed #9cdac2;
+  border-top: 2px dashed #da9cb0;
 }
 #branches span {
   font-weight: 500;
@@ -893,7 +893,7 @@ tr.changed td.change {
   color: #ac3623;
 }
 .verified {
-  color: #017453;
+  color: #5c192f;
 }
 .pending {
   color: #785016;
@@ -987,7 +987,7 @@ tr.changed td.change {
 }
 #railList button[aria-pressed="true"] {
   background: #373362;
-  border-color: #9cdac2;
+  border-color: #da9cb0;
 }
 #railList button small {
   color: #c2d1e3;
@@ -1121,8 +1121,8 @@ tr.changed td.change {
   aspect-ratio: 2;
   align-self: center;
   background:
-    radial-gradient(#367372 1px, transparent 1px) 0 0/15px 15px,
-    #123b40;
+    radial-gradient(#73364a 1px, transparent 1px) 0 0/15px 15px,
+    #401221;
   border-radius: 10px;
   color: white;
 }
@@ -1130,7 +1130,7 @@ tr.changed td.change {
   position: absolute;
   transform: translate(-50%, -50%);
   padding: 4px 7px;
-  border: 1px solid #9adac9;
+  border: 1px solid #da9aaf;
   color: white;
   background: #132b3a;
   font: 12px monospace;
@@ -1231,14 +1231,14 @@ dialog:has(#mapper) {
   border-radius: 8px;
 }
 #linksPreview button {
-  color: #e5f5f7;
+  color: #f7e5eb;
   background: #20374b;
   border-color: #476481;
   white-space: normal;
   overflow-wrap: anywhere;
 }
 #linksPreview button:hover {
-  border-color: #9cdac2;
+  border-color: #da9cb0;
 }
 #releaseBar {
   display: flex;
@@ -1358,8 +1358,8 @@ dialog:has(#mapper) {
 }
 
 .checklistSummary.is-pass {
-  background: rgba(22, 163, 74, 0.16);
-  color: #16a34a;
+  background: rgba(145, 36, 76, 0.16);
+  color: #92274a;
 }
 
 .checklistSummary.is-pending {
@@ -1444,12 +1444,12 @@ dialog:has(#mapper) {
 }
 
 .stage-pass {
-  border-color: rgba(22, 163, 74, 0.45);
+  border-color: rgba(145, 36, 76, 0.45);
 }
 .stage-pass .stageNum,
 .stage-pass .stageBadge {
-  background: rgba(22, 163, 74, 0.16);
-  color: #16a34a;
+  background: rgba(145, 36, 76, 0.16);
+  color: #92274a;
 }
 
 .stage-fail {
@@ -1471,12 +1471,12 @@ dialog:has(#mapper) {
 }
 
 .stage-ready {
-  border-color: rgba(135, 113, 255, 0.65);
+  border-color: rgba(165, 53, 95, 0.65);
 }
 .stage-ready .stageNum,
 .stage-ready .stageBadge {
-  background: rgba(135, 113, 255, 0.18);
-  color: #9cdac2;
+  background: rgba(165, 53, 95, 0.18);
+  color: #da9cb0;
 }
 
 .stage-locked {
@@ -1537,7 +1537,7 @@ dialog:has(#mapper) {
 .stage-pass .stageNum,
 .stage-pass .stageBadge,
 .checklistSummary.is-pass {
-  color: #006348;
+  color: #4e1527;
 }
 .fact.fail small,
 .stage-fail .stageNum,
@@ -1606,7 +1606,7 @@ dialog:has(#mapper) {
 #dual {
   background: var(--tint);
   color: var(--accent);
-  border-color: #9cdac2;
+  border-color: #da9cb0;
 }
 #action,
 .loadCard button {
@@ -1845,7 +1845,7 @@ h2 svg,
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #239f77;
+  background: #99294d;
 }
 .top {
   padding: 18px 0;
@@ -1957,7 +1957,7 @@ aside {
   border: 0;
   border-radius: 5px;
   margin: 12px 0 9px;
-  --bar: #139776;
+  --bar: #862444;
 }
 .fact.fail meter {
   --bar: #df6146;
@@ -1996,7 +1996,7 @@ section {
 .rev button[aria-pressed="true"] {
   background: var(--surface);
   color: var(--accent);
-  box-shadow: 0 1px 4px #103a2420;
+  box-shadow: 0 1px 4px #3a101e20;
 }
 .diagram {
   background:
@@ -2014,7 +2014,7 @@ section {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line);
-  box-shadow: 0 2px 4px #0e372509;
+  box-shadow: 0 2px 4px #370e1b09;
 }
 .supply:has(.hot) {
   border-color: #eaa796;
@@ -2042,7 +2042,7 @@ section {
 #loads button:hover {
   background: var(--tint);
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px #07947112;
+  box-shadow: 0 0 0 2px #7a213e12;
 }
 .inspect {
   border-left: 1px solid var(--edge);
@@ -2354,8 +2354,8 @@ input {
 }
 
 .auditBanner.is-approved {
-  border-color: rgba(22, 163, 74, 0.45);
-  background: rgba(22, 163, 74, 0.08);
+  border-color: rgba(145, 36, 76, 0.45);
+  background: rgba(145, 36, 76, 0.08);
 }
 
 .auditEvent {
@@ -2387,8 +2387,8 @@ input {
 }
 
 .auditBadge.is-current {
-  background: rgba(22, 163, 74, 0.16);
-  color: #16a34a;
+  background: rgba(145, 36, 76, 0.16);
+  color: #92274a;
 }
 
 .auditBadge.is-superseded {
@@ -2426,7 +2426,7 @@ tr.audit-superseded td {
 .auditBanner.is-approved,
 .auditBadge.is-current {
   background: var(--tint);
-  border-color: #a0d7be;
+  border-color: #d7a0b2;
   color: var(--strong);
 }
 .auditBanner button {
@@ -2450,7 +2450,7 @@ tr.audit-superseded td {
   color: var(--muted);
 }
 .auditRev {
-  background: #e8f2ed;
+  background: #f2e8eb;
 }
 /* Board workspace */
 :root {
@@ -2467,7 +2467,7 @@ tr.audit-superseded td {
   --strong: #60132f;
   --tint: #f4e6ec;
   --pattern: #7123420a;
-  --ok: #127357;
+  --ok: #691c35;
   --danger: #b03631;
   --amber: #935610;
   --ink: var(--text);
@@ -2492,16 +2492,18 @@ tr.audit-superseded td {
   --strong: #ffd3df;
   --tint: #492937;
   --pattern: #f8cede08;
-  --ok: #76d6b3;
+  --ok: #d67695;
   --danger: #ff9d90;
   --amber: #f8c675;
 }
 body {
   background-color: var(--surface);
-  background-image:
-    linear-gradient(90deg, var(--pattern) 1px, transparent 1px),
-    linear-gradient(var(--pattern) 1px, transparent 1px);
-  background-size: 26px 26px;
+  background-image: radial-gradient(
+    ellipse at top right,
+    var(--pattern),
+    transparent 68%
+  );
+  background-attachment: fixed;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -2526,7 +2528,7 @@ body {
   letter-spacing: -0.04em;
 }
 [data-theme="dark"] .brand svg {
-  background: #f8fcf9;
+  background: #fcf8f9;
   border-radius: 7px;
   padding: 4px;
 }
@@ -2638,19 +2640,7 @@ aside:not([data-status="Blocked"]) {
   border: none;
   gap: 16px;
   padding: 19px 22px;
-  background-image:
-    repeating-linear-gradient(
-      132deg,
-      transparent 0 11px,
-      #fff1 11px 12px,
-      transparent 12px 18px
-    ),
-    linear-gradient(105deg, #491326, #832446);
-  background-size:
-    34% 100%,
-    100% 100%;
-  background-repeat: no-repeat;
-  background-position: right;
+  background: linear-gradient(112deg, #3e1026, #751638 66%, #9c3154);
   border-radius: 12px;
 }
 
@@ -2679,7 +2669,7 @@ aside > svg {
   margin-top: 1px;
 }
 aside[data-status="Approved"] {
-  background-color: #164c3e;
+  background-color: #4c1627;
   background-image: none;
 }
 aside[data-status="Approved"] #why {
@@ -3302,7 +3292,7 @@ main[data-page="history"] .list > .line {
   border-color: var(--line);
 }
 [data-theme="dark"] .auditBadge.is-current {
-  background: #123c31;
+  background: #3c1220;
 }
 [data-theme="dark"] .auditBanner.is-approved {
   color: var(--ok);
@@ -3314,10 +3304,329 @@ main[data-page="history"] .list > .line {
   background: #812747;
 }
 .stageMap button:hover:not(:disabled) {
-  background: #23483e;
+  background: #48232f;
 }
 @media (max-width: 1000px) {
   .networkBody {
     grid-template-columns: 1fr;
+  }
+}
+.routing {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(70vw, 850px);
+  height: 100vh;
+  pointer-events: none;
+  color: var(--accent);
+  opacity: 0.105;
+  z-index: -1;
+}
+main {
+  isolation: isolate;
+}
+body {
+  background-color: var(--surface);
+}
+aside[data-status] {
+  position: relative;
+  overflow: hidden;
+  min-height: 132px;
+  padding-right: 24px;
+}
+aside[data-status] .silicon {
+  position: absolute;
+  pointer-events: none;
+  width: 248px;
+  height: 144px;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 19%;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 20%,
+    #000 80%,
+    transparent
+  );
+}
+aside[data-status] > div {
+  max-width: 49%;
+  position: relative;
+  z-index: 1;
+}
+aside[data-status] #action {
+  position: relative;
+  z-index: 1;
+  max-width: 24%;
+}
+aside[data-status="Approved"] .silicon {
+  display: block;
+}
+aside[data-status="Approved"] {
+  background: linear-gradient(113deg, #47162f, #8b315b);
+}
+.diagram {
+  background:
+    radial-gradient(ellipse at 20% 50%, var(--tint), transparent 68%),
+    var(--surface);
+}
+.stage,
+.stageMap {
+  background: radial-gradient(ellipse at 50% 45%, #59243a, #250f1c);
+}
+.stageMap button {
+  background: #541930;
+  border-color: #efb5c7;
+}
+#mode:before {
+  background: var(--accent);
+}
+.brand svg path:first-child {
+  fill: #9c2d52;
+}
+.brand svg path:nth-child(2) {
+  fill: #49122a;
+}
+.brand svg path:last-child {
+  fill: #bd5775;
+}
+[data-theme="dark"] .brand svg {
+  background: transparent;
+  padding: 0;
+}
+[data-theme="dark"] .brand svg path:first-child {
+  fill: #ffc4d6;
+}
+[data-theme="dark"] .brand svg path:nth-child(2) {
+  fill: #ba577b;
+}
+[data-theme="dark"] .brand svg path:last-child {
+  fill: #e993ae;
+}
+#deep:empty {
+  display: none;
+}
+.detailPanel {
+  margin-top: 18px;
+  padding: 21px 23px;
+  overflow-wrap: anywhere;
+}
+.detailPanel > p,
+.signoff p {
+  margin: 6px 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 78ch;
+}
+.detailPanel h2 {
+  margin-bottom: 10px;
+}
+.detailPanel .line {
+  justify-content: space-between;
+  gap: 8px;
+}
+.detailPanel .detailLink {
+  font-size: 13px;
+  color: var(--accent);
+}
+.detailPanel > .detailLink,
+.signoff .detailLink {
+  margin-top: 12px;
+}
+.matrix {
+  overflow: auto;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  max-height: 410px;
+  margin: 14px 0;
+}
+.matrix table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 470px;
+}
+.matrix th,
+.matrix td {
+  padding: 12px 16px;
+  text-align: left;
+  color: var(--text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 350px;
+  border-bottom: 1px solid var(--line);
+}
+.matrix th {
+  position: sticky;
+  top: 0;
+  background: var(--tint);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--strong);
+}
+.matrix tr:last-child td {
+  border: 0;
+}
+.matrix tr:hover td {
+  background: var(--tile);
+}
+.summaryStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  margin: 14px 0;
+}
+.summaryStrip > div {
+  background: var(--tile);
+  padding: 16px 20px;
+}
+.summaryStrip dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.summaryStrip dd {
+  margin: 4px 0 0;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.findRows {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.findRows input {
+  flex: 1 1 210px;
+  min-width: 0;
+  max-width: 500px;
+}
+.findRows select {
+  width: auto;
+}
+.signoff {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.signoff strong {
+  color: var(--accent);
+  font-size: 13px;
+}
+.signoff small {
+  display: block;
+}
+.signoff blockquote {
+  margin: 10px 0;
+  padding: 12px;
+  background: var(--surface);
+  border-radius: 8px;
+}
+.detailPanel details {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.detailPanel summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.detailPanel details p {
+  padding: 9px 0;
+  font-size: 13px;
+}
+.railBudget {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr 1fr;
+  gap: 10px;
+  align-items: center;
+  margin: 16px 0;
+}
+.budgetTrack {
+  height: 8px;
+  border-radius: 6px;
+  background: var(--track);
+  overflow: hidden;
+}
+.budgetTrack div {
+  height: 100%;
+  background: var(--accent);
+}
+.budgetTrack .excess {
+  background: var(--danger);
+}
+@media (max-width: 1200px) {
+  aside[data-status] .silicon {
+    width: 184px;
+    right: 22%;
+  }
+  aside[data-status] > div {
+    max-width: 43%;
+  }
+}
+@media (max-width: 920px) {
+  aside[data-status] .silicon {
+    right: 23%;
+    width: 156px;
+  }
+  aside[data-status] > div {
+    max-width: 43%;
+  }
+  aside[data-status] #action {
+    max-width: 26%;
+  }
+}
+@media (max-width: 840px) {
+  aside[data-status] .silicon {
+    right: 0;
+    width: 155px;
+    top: 46px;
+  }
+  aside[data-status] > div {
+    max-width: none;
+    padding-right: 110px;
+  }
+  aside[data-status] #action {
+    max-width: none;
+  }
+  .summaryStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .railBudget {
+    grid-template-columns: 1fr 1fr;
+  }
+  .detailPanel {
+    padding: 15px;
+  }
+}
+@media (max-width: 510px) {
+  aside[data-status] .silicon {
+    width: 115px;
+    right: -6px;
+    top: 51px;
+  }
+  aside[data-status] > div {
+    padding-right: 78px;
+  }
+  .summaryStrip > div {
+    padding: 10px 12px;
+  }
+  .summaryStrip dd {
+    font-size: 19px;
+  }
+  .matrix td,
+  .matrix th {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .matrix table {
+    min-width: 365px;
   }
 }

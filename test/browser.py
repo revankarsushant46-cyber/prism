@@ -34,12 +34,14 @@ with sync_playwright() as pw:
   page(name)
   if name in ["History","BOM"]:
    assert p.locator('#history' if name=="History" else "#parts").get_attribute("aria-pressed")=="true"
+ assert '800 / 1,000 mA' in p.inner_text('#deep') and '800 / 700 mA' in p.inner_text('#deep')
  assert p.locator('.power').bounding_box()['y']<540
  p.locator('#loads button').last.click()
  assert p.is_visible('#demand') and 'D1' in p.inner_text('#target')
  p.go_back()
  assert p.is_visible('#overviewReviews')
  page('Engineering evidence')
+ assert 'Calculation basis' in p.inner_text('#methods')
  assert p.is_visible('#proof') and not p.is_visible('.power')
  page('Project settings')
  assert p.is_visible('#appearance')
@@ -57,8 +59,13 @@ with sync_playwright() as pw:
  click('releaseClose')
  page('PCB')
  assert p.evaluate('getComputedStyle(document.querySelector(".grid")).display')=='grid'
+ assert 'Placement coverage' in p.inner_text('#deep')
  click('olda');click('newb');click('zoom');click('zoom')
  page('BOM')
+ assert 'Part changes' in p.inner_text('#deep')
+ p.fill('#library input','REG-700')
+ assert p.locator('#table tr:visible').count()==2
+ p.fill('#library input','')
  click('changed');assert p.locator('#table tr').count()==2
  click('changed')
  with p.expect_download() as d:click('offline')

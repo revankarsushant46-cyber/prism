@@ -1,6 +1,6 @@
 export function board(changed) {
   let s =
-    '<svg viewBox="0 0 480 258" role="img" aria-label="Illustrative demo PCB with U1 on the left"><rect x="48" y="30" width="384" height="209" rx="13" fill="#16183b" opacity=".17"/><rect x="48" y="23" width="384" height="209" rx="13" fill="#106754" stroke="#379c84" stroke-width="3"/>';
+    '<svg viewBox="0 0 480 258" role="img" aria-label="Illustrative demo PCB with U1 on the left"><rect x="48" y="30" width="384" height="209" rx="13" fill="#16183b" opacity=".17"/><rect x="48" y="23" width="384" height="209" rx="13" fill="#741b39" stroke="#bc587b" stroke-width="3"/>';
   function rect(x, y, w, h, color, r = 1) {
     s +=
       '<rect x="' +
@@ -38,7 +38,7 @@ export function board(changed) {
       (213 - i * 5) +
       "h" +
       (93 - i * 2) +
-      'l38 -38h80l39 39h37" stroke="#48a186" stroke-width="1.6" fill="none"/>';
+      'l38 -38h80l39 39h37" stroke="#d77391" stroke-width="1.6" fill="none"/>';
   }
   for (let x of [66, 414])
     for (let y of [41, 214])
@@ -83,7 +83,7 @@ export function board(changed) {
     rect(198, 75 + i * 11, 4, 4, "#161c39", 2);
   }
   rect(341, 121, 24, 12, "#eee");
-  rect(345, 121, 16, 12, "#70e9c4");
+  rect(345, 121, 16, 12, "#ffd5e2");
   label(322, 131, "D1");
   label(96, 222, "PRISM  /  PWR-01");
   label(308, 222, "REV B");

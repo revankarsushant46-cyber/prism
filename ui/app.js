@@ -155,7 +155,6 @@ function render() {
   text("state", r.state);
   showRails(r, state);
   mapBoard(state, r);
-  pages.update(state, report, r, imported);
   $("editor").onclick = () => editor(state, openForm);
   if (!r.rails) tree(r, state.version);
   $("state").className =
@@ -524,6 +523,7 @@ function render() {
   ])
     $(id).disabled = state.canEdit === false;
   if (state.canEdit === false && !needs) action.disabled = true;
+  pages.update(state, report, r, imported);
 }
 function openForm(title, html, label, fn) {
   text("dialogTitle", title);

@@ -1,3 +1,4 @@
+import { details } from "./details";
 import { explain } from "../src/release";
 import { node } from "./studio";
 import { createElement, Zap, Thermometer, Weight, Cpu } from "lucide";
@@ -58,7 +59,8 @@ export function workspace(changeList) {
     keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
   let current,
     board = "",
-    model;
+    model,
+    context;
   const slim = matchMedia("(max-width:1100px)"),
     phone = matchMedia("(max-width:735px)");
   let compact = read("collapsed"),
@@ -102,6 +104,7 @@ export function workspace(changeList) {
       current === "overview" ? board : views[current][0];
     $("description").textContent = views[current][1];
     document.title = "Prism · " + views[current][0];
+    if (model) details(current, model, context.report, context.r, go);
     if (current === "evidence" && model) {
       $("proof").replaceChildren(
         ...explain(model).map((group) => {
@@ -164,6 +167,7 @@ export function workspace(changeList) {
   show(route(), false);
   function update(state, report, r, imported) {
     model = state;
+    context = { report, r };
     board = $("projectName").textContent;
     heading();
     $("noLayout").hidden = !!state.positions || !imported;
