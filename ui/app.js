@@ -1,3 +1,4 @@
+import { workspace } from "./workspace";
 import { choosePdb, exampleLabel } from "./pdb";
 import { evidence } from "../src/evidence";
 import { startPanel } from "./start.mjs";
@@ -19,7 +20,12 @@ import {
   Box,
   Settings,
   Plus,
-  PanelsTopLeft,
+  PanelLeft,
+  BatteryCharging,
+  Moon,
+  Sun,
+  ListChecks,
+  ArrowUpRight,
   Zap,
   Weight,
   Thermometer,
@@ -74,7 +80,7 @@ async function transact(op) {
       }
   }
   render();
-  if (op && ["save", "reset"].includes(op.type)) go("layout-dashboard");
+  if (op && ["save", "reset"].includes(op.type)) pages.go("overview");
 }
 function render() {
   const r = analyze(state.base, state.bom, state.approved, state.rules);
@@ -149,6 +155,7 @@ function render() {
   text("state", r.state);
   showRails(r, state);
   mapBoard(state, r);
+  pages.update(state, report, r, imported);
   $("editor").onclick = () => editor(state, openForm);
   if (!r.rails) tree(r, state.version);
   $("state").className =
@@ -249,11 +256,12 @@ function render() {
           ? "Try 900 mA regulator →"
           : "Edit BOM",
   );
-  if (needs) text("action", "Review changes ↓");
+  if (needs) text("action", "Review changes →");
   action.disabled = r.state === "Approved";
   action.onclick = () =>
     needs
       ? (() => {
+          pages.go("reviews");
           $("pick").value = "";
           $("pick").onchange();
           $("impactPanel").scrollIntoView({ block: "center" });
@@ -613,12 +621,10 @@ $("reset").onclick = () =>
     "Replace the current BOM with the overloaded sample. Review history will be kept.",
   );
 $("history").onclick = () => {
-  historyTab = true;
-  render();
+  pages.go("history");
 };
 $("parts").onclick = () => {
-  historyTab = false;
-  render();
+  pages.go("bom");
 };
 
 $("olda").onclick = () => {
@@ -660,7 +666,12 @@ createIcons({
     Box,
     Settings,
     Plus,
-    PanelsTopLeft,
+    PanelLeft,
+    BatteryCharging,
+    Moon,
+    Sun,
+    ListChecks,
+    ArrowUpRight,
     ShieldAlert,
     ZoomIn,
     Download,
@@ -670,56 +681,13 @@ createIcons({
   },
 });
 bindTree();
-const sidebar = document.querySelector(".sidebar nav");
-const routes = {
-  "layout-dashboard": () => document.querySelector(".top"),
-  "git-pull-request": () =>
-    $("network").hidden ? document.querySelector(".power") : $("network"),
-  "circuit-board": () =>
-    $("layout").hidden ? document.querySelector(".grid") : $("layout"),
-  layers: () => document.querySelector(".list"),
-  check: () => $("releaseBar"),
-  history: () => document.querySelector(".list"),
-  box: () => $("gate"),
-  settings: () => $("settings"),
-};
-function active(key) {
-  for (const button of sidebar.querySelectorAll("button")) {
-    if (button.dataset.view === key)
-      button.setAttribute("aria-current", "location");
-    else button.removeAttribute("aria-current");
+const pages = workspace((isHistory) => {
+  if (historyTab !== isHistory) {
+    historyTab = isHistory;
+    if (!state) return;
+    render();
   }
-}
-function go(key) {
-  if (key === "box") {
-    $("gate").click();
-    return;
-  }
-  if (key === "layers" || key === "history")
-    $(key === "layers" ? "parts" : "history").click();
-  const target = routes[key]();
-  target.tabIndex = -1;
-  target.focus({ preventScroll: true });
-  target.scrollIntoView({ block: "start" });
-  active(key);
-}
-sidebar.onclick = (event) => {
-  const button = event.target.closest("button");
-  if (button) go(button.dataset.view);
-};
-$("examples").onclick = $("project").onclick = () => go("settings");
-$("history").addEventListener("click", () => active("history"));
-$("parts").addEventListener("click", () => active("layers"));
-active("layout-dashboard");
-const compact = matchMedia("(max-width:735px)");
-const workspace = document.querySelector(".workspace");
-function placeWorkspace() {
-  (compact.matches ? $("settings") : document.querySelector(".sidebar")).append(
-    workspace,
-  );
-}
-placeWorkspace();
-compact.addEventListener("change", placeWorkspace);
+});
 if (FORGE)
   startPanel((key, data) => {
     issue = key;

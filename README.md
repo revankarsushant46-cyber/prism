@@ -2,6 +2,10 @@
 
 ## Start here
 
+Use the top bar to start a custom circuit, load the dual battery example or import a BOM. These actions change the current board when you apply them. Use separate Jira issues for separate boards.
+
+Overview shows saved margins. Select a component to open Power. Simulations reset when you leave Power. PCB shows placements when supplied. BOM compares the parts, Reviews records sign-offs, History exports audit events, and Engineering evidence explains saved checks. Project settings includes examples and preferences. The sidebar and appearance controls remember your choices on this device when browser storage is available.
+
 For a fresh issue, try **Dual battery**. Compare B against the baseline, check the failing supply margin, then try C and verify all affected disciplines. This replaces the current board and budgets. Read [example assumptions](examples/dual-battery-pdb/README.md) and [team release steps](CODEGEIST.md).
 
 Prism checks each user's Jira access. A subtask without its own saved design offers a link to the visible parent. Existing child designs remain independent. Initial reads time out after nine seconds and offer Retry. The application cannot show that message if the host never loads the iframe or its JavaScript.
@@ -11,11 +15,11 @@ Run `npm ci`, `npm test`, then `npm run build` with Node 22 or 24. Open dist/ind
 
 ### A reproducible walkthrough
 
-1. Choose Multi-rail demo and apply the revision. Inspect the 6–8.4 V battery feeding two converters. Rev B lowers the supply limit from 1,800 to 1,300 mA. At 6 V, simultaneous peak demand is 1,444.44 mA.
+1. Choose Project settings → Multi-rail demo and apply the revision. Inspect the 6–8.4 V battery feeding two converters. Rev B lowers the supply limit from 1,800 to 1,300 mA. At 6 V, simultaneous peak demand is 1,444.44 mA.
 2. Select M1, reduce steady demand and watch VR1 temperature drop. Switch to Coincident peak and change demand. Its steady thermal estimate stays put. The simulator never signs or modifies the saved design.
 3. Open Component placement. Select a part or side. Distances are between centroids in the XY plane and the example is illustrative.
 4. Edit rails & limits to change design assumptions. A saved change clears final approval. Complete affected reviews with evidence, approve only when checks permit and export the review. Reset demo returns to the legacy U1 example.
-5. New design opens an editable source, converter and load. Link by matching the input rail to its driver. Click an entry in the route preview to change it. A new design replaces the current candidate, keeping the comparison baseline. Use the importer to provide your own baseline.
+5. Custom circuit opens an editable source, converter and load. Link by matching the input rail to its driver. Click an entry in the route preview to change it. A new design replaces the current candidate, keeping the comparison baseline. Use the importer to provide your own baseline.
 
 ### Importing a real board
 
@@ -33,7 +37,7 @@ An optional local command `node scripts/mouser.cjs examples/eda.csv` requires MO
 
 ## Engineering BOM and EDA imports
 
-Use **Multi-rail demo → Apply revision** to compare a battery current limit of 1,800 mA in Rev A with 1,300 mA in Rev B. Select any rail to inspect its loads and calculated losses. The voltage slider changes the inspection only. Saved checks always use the minimum battery voltage.
+Use **Project settings → Multi-rail demo → Apply revision** to compare a battery current limit of 1,800 mA in Rev A with 1,300 mA in Rev B. Select any rail to inspect its loads and calculated losses. The voltage slider changes the inspection only. Saved checks always use the minimum battery voltage.
 
 The same Rev B design is in examples/battery.csv. For the two-file workflow, import examples/eda.csv and attach examples/engineering.csv under **Engineering sheet and Rev A baseline**. Set a complete Rev A CSV there if needed. Without one, the current baseline remains in use. Use Reset demo to return to the legacy example.
 

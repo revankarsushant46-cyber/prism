@@ -9,7 +9,7 @@
   <body>
     <main>
       <div class="sidebar">
-        <div class="brand">
+        <div class="brand" aria-label="Prism">
           <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
             <path fill="#008064" d="M16 1 0 32 16 24Z" />
             <path fill="#193631" d="M19 1 36 32 19 24Z" />
@@ -21,30 +21,22 @@
           ><span><i data-lucide="cpu"></i><b id="projectName"></b></span>
         </button>
         <nav aria-label="Workspace">
-          <button
-            data-view="layout-dashboard"
-            title="Overview"
-            aria-label="Overview"
-          >
+          <button data-view="overview" title="Overview" aria-label="Overview">
             <i data-lucide="layout-dashboard"></i><span>Overview</span></button
-          ><button
-            data-view="git-pull-request"
-            title="Power"
-            aria-label="Power"
-          >
+          ><button data-view="power" title="Power" aria-label="Power">
             <i data-lucide="git-pull-request"></i><span>Power</span></button
-          ><button data-view="circuit-board" title="PCB" aria-label="PCB">
+          ><button data-view="pcb" title="PCB" aria-label="PCB">
             <i data-lucide="circuit-board"></i><span>PCB</span></button
-          ><button data-view="layers" title="BOM" aria-label="BOM">
+          ><button data-view="bom" title="BOM" aria-label="BOM">
             <i data-lucide="layers"></i><span>BOM</span></button
-          ><button data-view="check" title="Reviews" aria-label="Reviews">
+          ><button data-view="reviews" title="Reviews" aria-label="Reviews">
             <i data-lucide="check"></i><span>Reviews</span
             ><small id="pending"></small></button
           ><button data-view="history" title="History" aria-label="History">
             <i data-lucide="history"></i><span>History</span></button
           ><small class="group">Project</small
           ><button
-            data-view="box"
+            data-view="evidence"
             title="Engineering evidence"
             aria-label="Engineering evidence"
           >
@@ -66,24 +58,48 @@
       </div>
       <div class="top line">
         <div class="crumb">
-          <i data-lucide="layout-dashboard"></i> Overview
-          <small id="contextKey"></small>
+          <button
+            id="collapse"
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar"
+          >
+            <i data-lucide="panel-left"></i>
+          </button>
+          <span id="pageName"></span><small id="contextKey"></small>
         </div>
-        <div class="line">
+        <div class="line tools">
           <button id="seed" hidden>Save demo board</button
-          ><button id="ask" hidden>Ask Rovo</button
-          ><button id="examples">
-            <i data-lucide="panels-top-left"></i>Designs</button
-          ><button id="import"><i data-lucide="upload"></i>Import BOM</button>
+          ><button id="ask" hidden>Ask Rovo</button>
+          <button id="dual">
+            <i data-lucide="battery-charging"></i>Dual battery
+          </button>
+          <button id="import"><i data-lucide="upload"></i>Import BOM</button>
+          <button id="newBoard">
+            <i data-lucide="plus"></i>Custom circuit
+          </button>
+          <button id="theme" aria-label="Dark mode" title="Dark mode">
+            <i data-lucide="moon"></i><i data-lucide="sun"></i>
+          </button>
         </div>
       </div>
-      <h1 id="boardTitle"></h1>
+      <div class="heading line">
+        <div>
+          <h1 id="boardTitle" tabindex="-1"></h1>
+          <p id="description"></p>
+        </div>
+        <button
+          data-pages="overview power pcb bom reviews history evidence"
+          id="compare"
+        >
+          <i data-lucide="arrow-left-right"></i>Compare revisions
+        </button>
+      </div>
       <p id="readOnly" hidden>
         Read only · Ask the project admin for Edit Issues permission to save or
         sign off.
       </p>
       <p id="message" role="status"></p>
-      <aside>
+      <aside data-pages="overview reviews">
         <i data-lucide="shield-alert"></i>
         <div>
           <b id="state" aria-live="polite"></b>
@@ -91,157 +107,198 @@
         </div>
         <button class="primary" id="action"></button>
       </aside>
-      <div id="releaseFacts" aria-label="Saved engineering values"></div>
-      <section id="network" hidden>
-        <div class="line">
-          <h2>Power distribution</h2>
-          <button id="editor">Edit rails &amp; limits</button
-          ><button id="sheet">Export engineering CSV</button>
-        </div>
-        <p id="gaps"></p>
-        <div class="networkBody">
-          <div id="railList"></div>
-          <div id="railInfo"></div>
-        </div>
-        <div id="simulation">
-          <div class="line">
-            <strong>Load simulator</strong>
-            <div class="rev">
-              <button id="continuous">Steady state</button
-              ><button id="coincident">Coincident peak</button>
-            </div>
-            <button id="clearSim">Reset simulation</button>
-          </div>
-          <div id="controls">
-            <label>Consumer<select id="consumer"></select></label
-            ><label id="profile">Current</label>
-          </div>
-          <div id="simResult" aria-live="polite"></div>
-        </div>
-        <div id="volts"></div>
-        <small
-          >Saved checks use minimum source voltage and simultaneous peaks. Move
-          the slider to simulate another operating point.</small
-        >
-      </section>
-      <section id="layout" hidden></section>
-      <section class="power">
-        <div class="line powerhead">
-          <h2><i data-lucide="git-pull-request"></i>Power tree</h2>
-          <div class="rev">
-            <button id="treeA">Rev A</button><button id="treeB">Rev B</button>
-          </div>
-        </div>
-        <div class="powerbody">
-          <div class="diagram">
+      <div
+        data-pages="overview evidence"
+        id="releaseFacts"
+        aria-label="Saved engineering values"
+      ></div>
+      <div data-pages="overview power" class="analysis">
+        <div class="powerArea">
+          <section id="network" hidden>
             <div class="line">
-              <span id="rail"></span><span id="util"></span>
+              <h2>Power distribution</h2>
+              <button data-pages="overview" data-open="power">
+                Inspect rails</button
+              ><button data-pages="power" id="editor">
+                Edit rails &amp; limits</button
+              ><button data-pages="power" id="sheet">
+                Export engineering CSV
+              </button>
             </div>
-            <div class="circuit">
-              <div class="supply">
-                <small>U1 · REGULATOR</small><strong id="source"></strong
-                ><span id="draw"></span><b id="balance"></b>
+            <p id="gaps"></p>
+            <div class="networkBody">
+              <div id="railList"></div>
+              <div data-pages="power" id="railInfo"></div>
+            </div>
+            <div id="simulation" data-pages="power">
+              <div class="line">
+                <strong>Load simulator</strong>
+                <div class="rev">
+                  <button id="continuous">Steady state</button
+                  ><button id="coincident">Coincident peak</button>
+                </div>
+                <button id="clearSim">Reset simulation</button>
               </div>
-              <svg
-                id="links"
-                aria-hidden="true"
-                viewBox="0 0 200 300"
-                preserveAspectRatio="none"
-              ></svg>
-              <div id="loads"></div>
+              <div id="controls">
+                <label>Consumer<select id="consumer"></select></label
+                ><label id="profile">Current</label>
+              </div>
+              <div id="simResult" aria-live="polite"></div>
             </div>
-          </div>
-          <div class="inspect">
-            <div class="line">
-              <h3>Load simulator</h3>
-              <button id="restore">Reset</button>
-            </div>
-            <div id="target"></div>
-            <small id="share"></small>
-            <label for="demand">Current draw <output id="ma"></output></label>
-            <input id="demand" type="range" min="0" step="1" />
-            <div class="line">
-              <button id="disableLoad">Switch off</button
-              ><button id="fit">Fit to limit</button>
-            </div>
-            <p id="impact" aria-live="polite"></p>
-            <small
-              >Simulation only. Release checks use the saved candidate
-              design.</small
+            <div data-pages="power" id="volts"></div>
+            <small data-pages="power"
+              >Saved checks use minimum source voltage and simultaneous peaks.
+              Move the slider to simulate another operating point.</small
             >
-          </div>
+          </section>
+          <section class="power">
+            <div class="line powerhead">
+              <h2><i data-lucide="git-pull-request"></i>Power tree</h2>
+              <button data-pages="overview" data-open="power">
+                Simulate loads <i data-lucide="arrow-up-right"></i>
+              </button>
+              <div data-pages="power" class="rev">
+                <button id="treeA">Rev A</button
+                ><button id="treeB">Rev B</button>
+              </div>
+            </div>
+            <div class="powerbody">
+              <div class="diagram">
+                <div class="line">
+                  <span id="rail"></span><span id="util"></span>
+                </div>
+                <div class="circuit">
+                  <div class="supply">
+                    <small>U1 · REGULATOR</small><strong id="source"></strong
+                    ><span id="draw"></span><b id="balance"></b>
+                  </div>
+                  <svg
+                    id="links"
+                    aria-hidden="true"
+                    viewBox="0 0 200 300"
+                    preserveAspectRatio="none"
+                  ></svg>
+                  <div id="loads"></div>
+                </div>
+              </div>
+              <div class="inspect" data-pages="power">
+                <div class="line">
+                  <h3>Load simulator</h3>
+                  <button id="restore">Reset</button>
+                </div>
+                <div id="target"></div>
+                <small id="share"></small>
+                <label for="demand"
+                  >Current draw <output id="ma"></output
+                ></label>
+                <input id="demand" type="range" min="0" step="1" />
+                <div class="line">
+                  <button id="disableLoad">Switch off</button
+                  ><button id="fit">Fit to limit</button>
+                </div>
+                <p id="impact" aria-live="polite"></p>
+                <small
+                  >Simulation only. Release checks use the saved candidate
+                  design.</small
+                >
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
-      <div class="grid">
-        <section>
+        <section id="overviewReviews" data-pages="overview">
           <div class="line">
-            <h2>Board inspection</h2>
-            <div class="rev">
-              <button id="olda">Rev A</button><button id="newb">Rev B</button>
+            <h2><i data-lucide="list-checks"></i>Discipline reviews</h2>
+            <small id="reviewProgress"></small>
+          </div>
+          <div id="reviewRows"></div>
+          <button data-open="reviews">
+            Open reviews <i data-lucide="arrow-up-right"></i>
+          </button>
+        </section>
+      </div>
+      <div data-pages="power" id="loadDetails"></div>
+      <div data-pages="pcb">
+        <section id="layout" hidden></section>
+        <section id="noLayout" hidden>
+          <h2>Placement file needed</h2>
+          <p>
+            Attach a matching centroid file in Import BOM to inspect component
+            positions and nearby parts.
+          </p>
+          <button data-click="import">Import BOM</button>
+        </section>
+        <div class="grid">
+          <section>
+            <div class="line">
+              <h2>Board inspection</h2>
+              <div class="rev">
+                <button id="olda">Rev A</button><button id="newb">Rev B</button>
+              </div>
+            </div>
+            <div class="stage">
+              <div id="drawing"></div>
+              <button id="zoom" aria-label="Zoom board">
+                <i data-lucide="zoom-in"></i>
+              </button>
+            </div>
+            <div class="line">
+              <div><b id="diff"></b><small id="delta"></small></div>
+              <button id="swap">
+                <i data-lucide="arrow-left-right"></i>Swap U1
+              </button>
+            </div>
+          </section>
+          <section>
+            <div class="line">
+              <h2>Engineering limits</h2>
+              <small id="passed"></small>
+            </div>
+            <div id="checks"></div>
+            <div id="margin"></div>
+          </section>
+        </div>
+      </div>
+      <div data-pages="reviews">
+        <div id="releaseBar">
+          <b id="reviewVersion"></b><button id="gate">Explain checks</button
+          ><button id="eco">Review tasks</button>
+        </div>
+        <section
+          id="releaseChecklist"
+          class="releaseChecklist"
+          aria-label="Three-stage release checklist"
+        ></section>
+        <p class="signoffHint">
+          Record sign-offs in Change impact. Closing a Jira subtask alone does
+          not record a review.
+        </p>
+        <section id="impactPanel">
+          <div class="line">
+            <h2>Change impact <span id="reviewCount"></span></h2>
+            <button id="export">
+              <i data-lucide="download"></i>Export review
+            </button>
+          </div>
+          <div class="map">
+            <div class="origin">
+              <small>BASELINE → CANDIDATE</small
+              ><strong id="changedParts"></strong
+              ><select id="pick" aria-label="Trace a component"></select
+              ><span id="difference"></span>
+            </div>
+            <div id="branches"></div>
+            <div class="evidence">
+              <div id="reason"></div>
+              <p id="instruction"></p>
+              <div id="evidence"></div>
+              <button id="verify">Record review</button>
             </div>
           </div>
-          <div class="stage">
-            <div id="drawing"></div>
-            <button id="zoom" aria-label="Zoom board">
-              <i data-lucide="zoom-in"></i>
-            </button>
-          </div>
-          <div class="line">
-            <div><b id="diff"></b><small id="delta"></small></div>
-            <button id="swap">
-              <i data-lucide="arrow-left-right"></i>Swap U1
-            </button>
-          </div>
-        </section>
-        <section>
-          <div class="line">
-            <h2>Engineering limits</h2>
-            <small id="passed"></small>
-          </div>
-          <div id="checks"></div>
-          <div id="margin"></div>
         </section>
       </div>
-      <div id="releaseBar">
-        <b id="reviewVersion"></b><button id="gate">Explain checks</button
-        ><button id="compare">Compare revisions</button
-        ><button id="eco">Review tasks</button>
-      </div>
-      <section
-        id="releaseChecklist"
-        class="releaseChecklist"
-        aria-label="Three-stage release checklist"
-      ></section>
-      <p class="signoffHint">
-        Record sign-offs in Change impact. Closing a Jira subtask alone does not
-        record a review.
-      </p>
-      <section id="impactPanel">
+      <section data-pages="bom history" class="list">
         <div class="line">
-          <h2>Change impact <span id="reviewCount"></span></h2>
-          <button id="export">
-            <i data-lucide="download"></i>Export review
-          </button>
-        </div>
-        <div class="map">
-          <div class="origin">
-            <small>BASELINE → CANDIDATE</small
-            ><strong id="changedParts"></strong
-            ><select id="pick" aria-label="Trace a component"></select
-            ><span id="difference"></span>
-          </div>
-          <div id="branches"></div>
-          <div class="evidence">
-            <div id="reason"></div>
-            <p id="instruction"></p>
-            <div id="evidence"></div>
-            <button id="verify">Record review</button>
-          </div>
-        </div>
-      </section>
-      <section class="list">
-        <div class="line">
-          <nav>
+          <nav hidden>
             <button id="parts" aria-pressed="true">Bill of materials</button
             ><button id="history" aria-pressed="false">Review history</button>
           </nav>
@@ -255,14 +312,42 @@
         </div>
         <div id="table"></div>
       </section>
-      <section id="settings">
+      <div data-pages="evidence">
+        <div id="proof"></div>
         <div class="line">
-          <h2>Project settings</h2>
-          <div class="line">
-            <button id="newBoard"><i data-lucide="plus"></i>New design</button
-            ><button id="dual">Dual battery</button
-            ><button id="battery">Multi-rail demo</button>
+          <button data-click="gate">Explain checks</button
+          ><button data-click="export">Export review</button>
+        </div>
+      </div>
+      <section data-pages="settings" id="settings">
+        <h2>Workspace</h2>
+        <div class="setting">
+          <div>
+            <b>Dark mode</b>
+            <p>Remember the appearance on this device.</p>
           </div>
+          <button data-click="theme" id="appearance"></button>
+        </div>
+        <div class="setting">
+          <div>
+            <b>Sidebar</b>
+            <p>Switch between labels and icons.</p>
+          </div>
+          <button data-click="collapse" id="density"></button>
+        </div>
+        <div class="setting">
+          <div>
+            <b>Example circuits</b>
+            <p>Preview a starter design before replacing the current board.</p>
+          </div>
+          <button id="battery">Multi-rail demo</button>
+        </div>
+        <div class="setting">
+          <div>
+            <b>Saved limits</b>
+            <p id="limitsText"></p>
+          </div>
+          <button id="editSettings"></button>
         </div>
         <details>
           <summary>Calculation assumptions</summary>
