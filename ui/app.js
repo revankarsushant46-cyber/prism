@@ -14,7 +14,7 @@ import {
   RotateCcw,
 } from "lucide";
 import { board } from "./board";
-import { initial, update } from "../src/state";
+import { auditHistory, initial, update } from "../src/state";
 import { demo, analyze } from "../src/review";
 const $ = (id) => document.getElementById(id),
   modal = document.querySelector("dialog");
@@ -210,15 +210,148 @@ function render() {
     }
   }
   if (historyTab) {
-    row(["Revision event", "Reviewer", "Result", "Time"], true);
-    for (const ev of state.events)
-      row([
-        "#" + ev.version + " · " + ev.type,
-        ev.who,
-        ev.state,
-        new Date(ev.at).toLocaleString(),
-      ]);
-    if (!state.events.length) row(["No reviews yet", "—", "—", "—"]);
+    const audit = auditHistory(state);
+    const wrap = document.createDocumentFragment();
+
+    const banner = document.createElement("div");
+    banner.className = "auditBanner " + (audit.approved ? "is-approved" : "is-open");
+
+    const info = document.createElement("div");
+    const title = document.createElement("b");
+    title.textContent =
+      "Design R" +
+      audit.revision +
+      " · " +
+      (audit.approved ? "Approved & locked to current BOM" : audit.state);
+    const sub = document.createElement("small");
+    sub.textContent = audit.activeApproval
+      ? "Approved by " +
+        audit.activeApproval.who +
+        " on " +
+        new Date(audit.activeApproval.at).toLocaleString() +
+        " · " +
+        audit.reviewsDone +
+        " / " +
+        audit.reviewsTotal +
+        " discipline reviews verified."
+      : audit.reviewsDone +
+        " / " +
+        audit.reviewsTotal +
+        " discipline reviews recorded for Design R" +
+        audit.revision +
+        ". Any BOM change automatically invalidates prior approvals.";
+    info.append(title, sub);
+
+    const exportBtn = document.createElement("button");
+    exportBtn.type = "button";
+    exportBtn.textContent = "Export audit log";
+    exportBtn.onclick = () => {
+      const lines = [
+        "PRISM APPROVAL & AUDIT LOG",
+        "Issue: " + (issue || "HW-1"),
+        "Current Revision: Design R" + audit.revision,
+        "Current Status: " +
+          (audit.approved ? "Approved (locked to current BOM)" : audit.state),
+        "",
+        ...audit.entries.map((ev) =>
+          [
+            "[R" +
+              ev.revision +
+              " · #" +
+              ev.version +
+              "] " +
+              ev.label +
+              (ev.approvalStatus ? " (" + ev.approvalStatus + ")" : ""),
+            "  Reviewer: " + ev.who + " | State: " + ev.state + " | Time: " + ev.at,
+            ev.detail ? "  Evidence: " + ev.detail : null,
+            ev.invalidated.length
+              ? "  Invalidated: " + ev.invalidated.join(" · ")
+              : null,
+            ev.checks.length ? "  Checks: " + ev.checks.join(" | ") : null,
+          ]
+            .filter(Boolean)
+            .join("\n"),
+        ),
+      ].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lines], { type: "text/plain" }));
+      a.download = "Prism-R" + audit.revision + "-audit.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    };
+    banner.append(info, exportBtn);
+    wrap.append(banner);
+
+    row(["Revision & event", "Reviewer", "Audit evidence", "Result", "Time"], true);
+    for (const ev of audit.entries) {
+      const tr = table.insertRow();
+      if (ev.approvalStatus === "current") tr.className = "audit-current";
+      if (ev.approvalStatus === "superseded") tr.className = "audit-superseded";
+
+      // Col 1: Revision & event + active/superseded badge
+      const c1 = document.createElement("td");
+      const evHead = document.createElement("div");
+      evHead.className = "auditEvent";
+      const revTag = document.createElement("span");
+      revTag.className = "auditRev";
+      revTag.textContent = "R" + ev.revision;
+      const evName = document.createElement("b");
+      evName.textContent = ev.label;
+      evHead.append(revTag, evName);
+      if (ev.approvalStatus) {
+        const badge = document.createElement("span");
+        badge.className = "auditBadge is-" + ev.approvalStatus;
+        badge.textContent =
+          ev.approvalStatus === "current" ? "Active" : "Superseded";
+        evHead.append(badge);
+      }
+      const ver = document.createElement("small");
+      ver.className = "auditMeta";
+      ver.textContent = "Event #" + ev.version;
+      c1.append(evHead, ver);
+
+      // Col 2: Reviewer
+      const c2 = document.createElement("td");
+      c2.textContent = ev.who || "—";
+
+      // Col 3: Evidence (note, invalidations, check snapshot)
+      const c3 = document.createElement("td");
+      c3.className = "auditEvidence";
+      if (ev.detail) {
+        const p = document.createElement("div");
+        p.textContent = ev.detail;
+        c3.append(p);
+      }
+      if (ev.invalidated.length) {
+        const warn = document.createElement("div");
+        warn.className = "auditInvalid";
+        warn.textContent = ev.invalidated.join(" · ");
+        c3.append(warn);
+      }
+      if (ev.checks.length) {
+        const checks = document.createElement("small");
+        checks.className = "auditChecks";
+        checks.textContent = ev.checks.join(" · ");
+        c3.append(checks);
+      }
+      if (!ev.detail && !ev.invalidated.length && !ev.checks.length)
+        c3.textContent = "—";
+
+      // Col 4: Result state
+      const c4 = document.createElement("td");
+      c4.textContent = ev.state || "—";
+
+      // Col 5: Timestamp
+      const c5 = document.createElement("td");
+      c5.textContent = ev.at ? new Date(ev.at).toLocaleString() : "—";
+
+      tr.append(c1, c2, c3, c4, c5);
+    }
+    if (!audit.entries.length)
+      row(["No review events yet", "—", "Save a board or record a review to begin the audit trail.", "—", "—"]);
+
+    wrap.append(table);
+    $("table").replaceChildren(wrap);
   } else {
     row(
       [
@@ -260,8 +393,8 @@ function render() {
         changed,
       );
     }
+    $("table").replaceChildren(table);
   }
-  $("table").replaceChildren(table);
 }
 function openForm(title, html, label, fn) {
   text("dialogTitle", title);

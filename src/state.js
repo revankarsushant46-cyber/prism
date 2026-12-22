@@ -1,5 +1,21 @@
 const { impact, summary } = require("./impact");
 const { demo, analyze } = require("./review");
+
+const DOMAIN_LABELS = {
+  power: "Electrical",
+  thermal: "Thermal",
+  mechanical: "Mechanical",
+  firmware: "Firmware",
+};
+
+const fmtVal = (v) =>
+  v == null ? "unknown" : Number(v.toFixed(2)).toLocaleString("en-US");
+
+const revisionOf = (s) =>
+  s?.revision ??
+  s?.events?.find((e) => ["save", "reset"].includes(e.type))?.version ??
+  0;
+
 function initial() {
   return {
     base: demo.a,
@@ -9,9 +25,12 @@ function initial() {
     events: [],
   };
 }
+
 function update(prev, op, who) {
   if (op.version !== prev.version)
     throw Error("Revision changed. Reload before continuing.");
+  const prevApproved = Boolean(prev.approved && prev.approved === prev.bom);
+  const invalidatedReviews = [];
   let next = { ...prev };
   if (op.type === "reset") next = initial();
   else if (op.type === "save") {
@@ -36,6 +55,7 @@ function update(prev, op, who) {
         old.signature === task.signature
       )
         next.reviews[task.id] = old.review;
+      else if (old?.done) invalidatedReviews.push(task.title);
     }
   } else if (op.type === "review") {
     const item = impact(prev).find((t) => t.id === op.domain);
@@ -57,18 +77,141 @@ function update(prev, op, who) {
       throw Error("Approval requires a current, passing revision.");
     next.approved = prev.bom;
   } else throw Error("Unknown operation");
+
   next.version = prev.version + 1;
   if (["reset", "save"].includes(op.type)) next.revision = next.version;
+  const report = summary(next);
+  const rev =
+    next.revision ??
+    prev.events?.find((e) => ["save", "reset"].includes(e.type))?.version ??
+    0;
+
+  const changes = report.changes || [];
+  const detail =
+    op.type === "review"
+      ? op.note.trim()
+      : op.type === "approve"
+        ? "Signed off Design R" +
+          rev +
+          (report.tasks.length
+            ? " · " +
+              report.tasks.filter((t) => t.done).length +
+              " / " +
+              report.tasks.length +
+              " discipline reviews verified"
+            : " · No discipline reviews required")
+        : op.type === "reset"
+          ? "Reset to demo board"
+          : changes.length
+            ? changes.length +
+              " change" +
+              (changes.length === 1 ? "" : "s") +
+              " (" +
+              changes
+                .slice(0, 5)
+                .map((c) => c.ref)
+                .join(", ") +
+              (changes.length > 5 ? ", …" : "") +
+              ")"
+            : "No BOM changes from Rev A";
+
+  const invalidated = [];
+  if (["save", "reset"].includes(op.type) && prevApproved)
+    invalidated.push("Prior approval revoked");
+  if (op.type === "save" && invalidatedReviews.length)
+    invalidated.push("Reopened: " + invalidatedReviews.join(", "));
+
   next.events = [
     {
       who,
       at: new Date().toISOString(),
       type: op.type === "review" ? "review · " + op.domain : op.type,
       version: next.version,
-      state: summary(next).state,
+      revision: rev,
+      state: report.state,
+      detail,
+      checks: report.checks.map(
+        (c) =>
+          c.label +
+          " " +
+          fmtVal(c.value) +
+          " / " +
+          fmtVal(c.max) +
+          " " +
+          c.unit +
+          " (" +
+          c.status +
+          ")",
+      ),
+      ...(invalidated.length ? { invalidated } : {}),
     },
     ...prev.events,
   ].slice(0, 30);
   return next;
 }
-module.exports = { initial, update };
+
+function eventLabel(type) {
+  if (type === "approve") return "Final approval";
+  if (type === "save") return "BOM saved";
+  if (type === "reset") return "Demo reset";
+  if (type?.startsWith("review · ")) {
+    const domain = type.slice("review · ".length);
+    return "Review · " + (DOMAIN_LABELS[domain] || domain);
+  }
+  return type || "Event";
+}
+
+function auditHistory(state) {
+  const s = state || initial();
+  const report = summary(s);
+  const currentRevision = revisionOf(s);
+  const approved = report.state === "Approved" && s.approved === s.bom;
+  const raw = Array.isArray(s.events) ? s.events : [];
+
+  // Infer revision for legacy events that predate event.revision
+  let inferredRev = 0;
+  const chrono = [...raw].reverse().map((ev) => {
+    if (["save", "reset"].includes(ev.type))
+      inferredRev = ev.revision ?? ev.version ?? inferredRev;
+    const rev = ev.revision ?? inferredRev;
+    return { ...ev, revision: rev };
+  });
+
+  let markedActive = false;
+  const entries = chrono.reverse().map((ev) => {
+    const kind = ev.type?.startsWith("review") ? "review" : ev.type;
+    let approvalStatus = null;
+    if (kind === "approve") {
+      if (approved && !markedActive && ev.revision === currentRevision) {
+        approvalStatus = "current";
+        markedActive = true;
+      } else {
+        approvalStatus = "superseded";
+      }
+    }
+    return {
+      ...ev,
+      kind,
+      label: eventLabel(ev.type),
+      approvalStatus,
+      detail: ev.detail || "",
+      checks: Array.isArray(ev.checks) ? ev.checks : [],
+      invalidated: Array.isArray(ev.invalidated) ? ev.invalidated : [],
+    };
+  });
+
+  const activeApproval =
+    entries.find((e) => e.approvalStatus === "current") || null;
+  const reviewsDone = report.tasks.filter((t) => t.done).length;
+  return {
+    revision: currentRevision,
+    approved,
+    state: report.state,
+    activeApproval,
+    reviewsDone,
+    reviewsTotal: report.tasks.length,
+    entries,
+  };
+}
+
+module.exports = { auditHistory, initial, update };
