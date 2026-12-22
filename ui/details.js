@@ -1,3 +1,4 @@
+import { advice, scenario } from "../src/scenarios";
 import { node } from "./studio";
 import { placements } from "../src/studio";
 import { revision } from "../src/release";
@@ -194,6 +195,80 @@ export function details(page, state, report, r, go) {
         ),
       );
     action(card, "View calculations", () => go("evidence"));
+    const { items, options } = advice(r, state);
+    const compare = panel(
+      "Compare fixes",
+      "Simulations use the saved board. Each column shows remaining capacity. Negative values exceed the limit.",
+    );
+    for (const item of items) compare.append(node("p", item));
+    const controls = node("div", "", "findRows"),
+      target = node("select", ""),
+      change = node("input", ""),
+      output = node("div", "");
+    target.setAttribute("aria-label", "Simulation target");
+    target.add(new Option("All loads", ""));
+    for (const p of rows.filter((p) =>
+      r.rails ? p.role === "load" : p.ref !== "U1",
+    ))
+      target.add(
+        new Option(p.ref + " · " + (p.mpn || p.value || "Load"), p.ref),
+      );
+    change.type = "number";
+    change.min = "-100";
+    change.max = "200";
+    change.step = "any";
+    change.value = "20";
+    change.setAttribute("aria-label", "Load change in percent");
+    controls.append(target, change, node("span", "% load change"));
+    output.setAttribute("aria-live", "polite");
+    function refresh() {
+      output.replaceChildren();
+      const cases = [{ label: "Saved board", checks: r.checks }, ...options];
+      try {
+        const trial = scenario(
+          r,
+          state.rules,
+          change.valueAsNumber,
+          target.value,
+        );
+        cases.push({
+          label:
+            trial.target +
+            " · " +
+            (trial.percent > 0 ? "+" : "") +
+            trial.percent +
+            "%",
+          checks: trial.checks,
+        });
+        output.append(node("p", trial.assumption));
+      } catch (e) {
+        output.append(node("p", e.message));
+      }
+      matrix(
+        output,
+        ["Scenario", "Current", "Mass", "Junction", "Checks"],
+        cases.map(({ label, checks }) => [
+          label,
+          ...[0, 1, 2].map((i) =>
+            checks[i]
+              ? checks[i].status === "unknown"
+                ? "Unknown"
+                : margin(checks[i])
+              : "—",
+          ),
+          checks.some((c) => c.status === "fail")
+            ? "Over limit"
+            : checks.some((c) => c.status === "unknown") || r.missing?.length
+              ? "Incomplete"
+              : "Within limits",
+        ]),
+      );
+    }
+    change.oninput = target.onchange = refresh;
+    compare.append(controls, output);
+    refresh();
+    if (state.canEdit !== false && options.some((o) => o.label === "REG-900"))
+      action(compare, "Review regulator swap", () => $("swap").click());
   } else if (page === "pcb") {
     const matched = points.filter((p) => current.has(p.ref)),
       located = new Set(matched.map((p) => p.ref));
