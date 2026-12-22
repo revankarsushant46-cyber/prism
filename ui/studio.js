@@ -1,3 +1,4 @@
+import { network } from "./network";
 import { names, read, serialize, constraints } from "../src/rails";
 import { placements, table, remap } from "../src/studio";
 const $ = (id) => document.getElementById(id);
@@ -196,30 +197,15 @@ export function editor(state, openForm, fresh = false) {
       required: true,
       value: rules[k],
     });
-    i.oninput = () => (rules[k] = i.valueAsNumber);
+    i.oninput = () => {
+      rules[k] = i.valueAsNumber;
+      preview();
+    };
     label.append(i);
     $("limits").append(label);
   }
   const grid = $("editGrid");
-  const preview = () => {
-    const root = $("linksPreview");
-    root.replaceChildren();
-    for (const part of rows.values()) {
-      if (!part.role || part.role === "passive") continue;
-      const route =
-        part.role === "converter"
-          ? [part.input || "?", part.ref, part.rail || "?"]
-          : part.role === "source"
-            ? [part.ref, part.rail || "?"]
-            : [part.rail || "?", part.ref];
-      const link = button(route.join(" → "), () => {
-        const target = grid.children[[...rows.values()].indexOf(part)];
-        target.open = true;
-        target.scrollIntoView({ block: "nearest" });
-      });
-      root.append(link);
-    }
-  };
+  const preview = network(rows, rules, grid, edit);
   function edit(p, key) {
     const item = node("details", ""),
       title = node("summary", p.ref + " · " + (p.mpn || p.value || "Part"));
@@ -238,7 +224,8 @@ export function editor(state, openForm, fresh = false) {
           "passive",
         ])
           i.add(new Option(role || "Choose role", role));
-      i.value = p[k] || "";
+      i.dataset.field = k;
+      i.value = p[k] ?? "";
       i.oninput = () => {
         p[k] = i.value.trim();
         preview();
