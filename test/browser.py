@@ -16,6 +16,16 @@ with sync_playwright() as pw:
   p.set_viewport_size({'width':width,'height':950})
   assert p.evaluate('document.documentElement.scrollWidth <= innerWidth && Array.from(document.querySelectorAll(".stageBtn")).every(b=>b.scrollWidth<=b.clientWidth)'),width
  p.set_viewport_size({'width':1280,'height':950})
+ for name in ["Power","PCB","History","BOM","Reviews","Overview"]:
+  item=p.locator('.sidebar [aria-label="'+name+'"]')
+  item.click()
+  assert item.get_attribute('aria-current')=='location'
+  if name in ["History","BOM"]:
+   assert p.locator('#history' if name=="History" else "#parts").get_attribute("aria-pressed")=="true"
+ assert p.locator('.power').bounding_box()['y']<540
+ p.locator('.sidebar [aria-label="Engineering evidence"]').click()
+ assert p.is_visible('#releaseDialog')
+ click('releaseClose')
  p.locator('.stageBtn').first.click()
  assert p.is_visible('#releaseDialog')
  click('releaseClose')

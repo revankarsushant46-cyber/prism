@@ -7,33 +7,77 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header>
-      <div>
-        <svg width="33" height="32" viewBox="0 0 33 32" aria-hidden="true">
-          <path fill="#8771ff" d="M0 29 16 1 20 8 8 29Z" />
-          <path fill="#b5a8ff" d="M11 29 22 11 26 18 19 29Z" />
-          <path fill="#72e2d0" d="M22 29 28 21 33 29Z" /></svg
-        ><strong>Prism</strong><span>PCB review</span><small id="mode"></small
-        ><button id="offline" hidden>
-          <i data-lucide="download"></i>Save offline
-        </button>
-      </div>
-    </header>
     <main>
-      <div class="line">
-        <div>
-          <div class="eyebrow" id="issue">
-            HW-1 &nbsp; / &nbsp; ELECTRICAL REVIEW
-          </div>
-          <h1 id="boardTitle">Power distribution board</h1>
+      <div class="sidebar">
+        <div class="brand">
+          <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+            <path fill="#008064" d="M16 1 0 32 16 24Z" />
+            <path fill="#193631" d="M19 1 36 32 19 24Z" />
+            <path fill="#008064" d="M3 35 17.5 27 33 35Z" /></svg
+          >prism
+        </div>
+        <button id="project" title="Board and demo settings">
+          <small id="issue"></small
+          ><span><i data-lucide="cpu"></i><b id="projectName"></b></span>
+        </button>
+        <nav aria-label="Workspace">
+          <button
+            data-view="layout-dashboard"
+            title="Overview"
+            aria-label="Overview"
+          >
+            <i data-lucide="layout-dashboard"></i><span>Overview</span></button
+          ><button
+            data-view="git-pull-request"
+            title="Power"
+            aria-label="Power"
+          >
+            <i data-lucide="git-pull-request"></i><span>Power</span></button
+          ><button data-view="circuit-board" title="PCB" aria-label="PCB">
+            <i data-lucide="circuit-board"></i><span>PCB</span></button
+          ><button data-view="layers" title="BOM" aria-label="BOM">
+            <i data-lucide="layers"></i><span>BOM</span></button
+          ><button data-view="check" title="Reviews" aria-label="Reviews">
+            <i data-lucide="check"></i><span>Reviews</span
+            ><small id="pending"></small></button
+          ><button data-view="history" title="History" aria-label="History">
+            <i data-lucide="history"></i><span>History</span></button
+          ><small class="group">Project</small
+          ><button
+            data-view="box"
+            title="Engineering evidence"
+            aria-label="Engineering evidence"
+          >
+            <i data-lucide="box"></i><span>Engineering evidence</span></button
+          ><button
+            data-view="settings"
+            title="Project settings"
+            aria-label="Project settings"
+          >
+            <i data-lucide="settings"></i><span>Project settings</span>
+          </button>
+        </nav>
+        <div class="workspace">
+          <small id="mode"></small
+          ><button id="offline" title="Save offline" hidden>
+            <i data-lucide="download"></i>Save offline
+          </button>
+        </div>
+      </div>
+      <div class="top line">
+        <div class="crumb">
+          <i data-lucide="layout-dashboard"></i> Overview
+          <small id="contextKey"></small>
         </div>
         <div class="line">
-          <button id="newBoard">New design</button
-          ><button id="dual">Dual battery</button
-          ><button id="battery">Multi-rail demo</button
+          <button id="seed" hidden>Save demo board</button
+          ><button id="ask" hidden>Ask Rovo</button
+          ><button id="examples">
+            <i data-lucide="panels-top-left"></i>Designs</button
           ><button id="import"><i data-lucide="upload"></i>Import BOM</button>
         </div>
       </div>
+      <h1 id="boardTitle"></h1>
       <p id="readOnly" hidden>
         Read only · Ask the project admin for Edit Issues permission to save or
         sign off.
@@ -47,23 +91,7 @@
         </div>
         <button class="primary" id="action"></button>
       </aside>
-      <div id="releaseBar">
-        <button id="seed" hidden>Save demo board</button
-        ><button id="ask" hidden>Ask Rovo</button><b id="reviewVersion"></b
-        ><button id="gate">Explain checks</button
-        ><button id="compare">Compare revisions</button
-        ><button id="eco">Review tasks</button>
-      </div>
-      <section
-        id="releaseChecklist"
-        class="releaseChecklist"
-        aria-label="Three-stage release checklist"
-      ></section>
       <div id="releaseFacts" aria-label="Saved engineering values"></div>
-      <p class="signoffHint">
-        Record sign-offs in Change impact. Closing a Jira subtask alone does not
-        record a review.
-      </p>
       <section id="network" hidden>
         <div class="line">
           <h2>Power distribution</h2>
@@ -97,32 +125,9 @@
         >
       </section>
       <section id="layout" hidden></section>
-      <section id="impactPanel">
-        <div class="line">
-          <h2>Change impact <span id="reviewCount"></span></h2>
-          <button id="export">
-            <i data-lucide="download"></i>Export review
-          </button>
-        </div>
-        <div class="map">
-          <div class="origin">
-            <small>BASELINE → CANDIDATE</small
-            ><strong id="changedParts"></strong
-            ><select id="pick" aria-label="Trace a component"></select
-            ><span id="difference"></span>
-          </div>
-          <div id="branches"></div>
-          <div class="evidence">
-            <div id="reason"></div>
-            <p id="instruction"></p>
-            <div id="evidence"></div>
-            <button id="verify">Record review</button>
-          </div>
-        </div>
-      </section>
       <section class="power">
         <div class="line powerhead">
-          <h2>Power tree</h2>
+          <h2><i data-lucide="git-pull-request"></i>Power tree</h2>
           <div class="rev">
             <button id="treeA">Rev A</button><button id="treeB">Rev B</button>
           </div>
@@ -197,6 +202,43 @@
           <div id="margin"></div>
         </section>
       </div>
+      <div id="releaseBar">
+        <b id="reviewVersion"></b><button id="gate">Explain checks</button
+        ><button id="compare">Compare revisions</button
+        ><button id="eco">Review tasks</button>
+      </div>
+      <section
+        id="releaseChecklist"
+        class="releaseChecklist"
+        aria-label="Three-stage release checklist"
+      ></section>
+      <p class="signoffHint">
+        Record sign-offs in Change impact. Closing a Jira subtask alone does not
+        record a review.
+      </p>
+      <section id="impactPanel">
+        <div class="line">
+          <h2>Change impact <span id="reviewCount"></span></h2>
+          <button id="export">
+            <i data-lucide="download"></i>Export review
+          </button>
+        </div>
+        <div class="map">
+          <div class="origin">
+            <small>BASELINE → CANDIDATE</small
+            ><strong id="changedParts"></strong
+            ><select id="pick" aria-label="Trace a component"></select
+            ><span id="difference"></span>
+          </div>
+          <div id="branches"></div>
+          <div class="evidence">
+            <div id="reason"></div>
+            <p id="instruction"></p>
+            <div id="evidence"></div>
+            <button id="verify">Record review</button>
+          </div>
+        </div>
+      </section>
       <section class="list">
         <div class="line">
           <nav>
@@ -213,15 +255,25 @@
         </div>
         <div id="table"></div>
       </section>
-      <details>
-        <summary>Calculation assumptions</summary>
-        Legacy CSV assumes one U1 rail. Multi-rail calculations use constant
-        converter efficiencies, fixed output voltages and simultaneous peaks.
-        Series losses are additional watts at each operating point. Mass
-        includes listed components only. Junction estimates use ambient plus
-        steady loss × thermal resistance. Default limits are 100 g and 125 °C.
-        These checks do not certify fabrication readiness.
-      </details>
+      <section id="settings">
+        <div class="line">
+          <h2>Project settings</h2>
+          <div class="line">
+            <button id="newBoard"><i data-lucide="plus"></i>New design</button
+            ><button id="dual">Dual battery</button
+            ><button id="battery">Multi-rail demo</button>
+          </div>
+        </div>
+        <details>
+          <summary>Calculation assumptions</summary>
+          Legacy CSV assumes one U1 rail. Multi-rail calculations use constant
+          converter efficiencies, fixed output voltages and simultaneous peaks.
+          Series losses are additional watts at each operating point. Mass
+          includes listed components only. Junction estimates use ambient plus
+          steady loss × thermal resistance. Default limits are 100 g and 125 °C.
+          These checks do not certify fabrication readiness.
+        </details>
+      </section>
     </main>
     <dialog>
       <form id="form">

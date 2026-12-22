@@ -9,6 +9,21 @@ import { summary } from "../src/impact";
 import { tree, bindTree } from "./tree";
 import {
   createIcons,
+  LayoutDashboard,
+  Cpu,
+  CircuitBoard,
+  GitPullRequest,
+  Layers,
+  Check,
+  History,
+  Box,
+  Settings,
+  Plus,
+  PanelsTopLeft,
+  Zap,
+  Weight,
+  Thermometer,
+  createElement,
   ShieldAlert,
   ZoomIn,
   Download,
@@ -59,6 +74,7 @@ async function transact(op) {
       }
   }
   render();
+  if (op && ["save", "reset"].includes(op.type)) go("layout-dashboard");
 }
 function render() {
   const r = analyze(state.base, state.bom, state.approved, state.rules);
@@ -79,6 +95,8 @@ function render() {
       (imported ? "Board engineering review" : "Power distribution board"),
   );
   if (example) text("issue", (issue || "Local") + " / ILLUSTRATIVE EXAMPLE");
+  text("projectName", $("boardTitle").textContent);
+  text("contextKey", issue || "HW-1");
   const facts = $("releaseFacts");
   facts.replaceChildren(
     ...snapshot.checks.map((c) => {
@@ -88,8 +106,7 @@ function render() {
         detail = document.createElement("small");
       el.className = "fact " + c.status;
       title.textContent = c.label;
-      value.textContent =
-        format(c.value) + " / " + format(c.max) + " " + c.unit;
+
       detail.textContent =
         (c.margin == null
           ? "Missing input"
@@ -101,12 +118,26 @@ function render() {
         (c.unit === "°C"
           ? " · " + format(report.rules.ambient) + " °C ambient"
           : "");
-      el.append(title, value, detail);
+      title.prepend(
+        createElement(
+          c.unit === "g" ? Weight : c.unit === "°C" ? Thermometer : Zap,
+        ),
+      );
+      const meter = document.createElement("meter");
+      meter.max = Math.max(1, c.max || 0, c.value || 0);
+      meter.value = Math.max(0, c.value || 0);
+      meter.hidden = c.value == null || c.max == null;
+      meter.setAttribute("aria-label", c.label);
+      const limit = document.createElement("em");
+      limit.textContent = " / " + format(c.max) + " " + c.unit;
+      value.replaceChildren(format(c.value), limit);
+      el.append(title, value, meter, detail);
       return el;
     }),
   );
   r.state = report.state;
   const open = report.tasks.filter((t) => !t.done);
+  text("pending", open.length);
   $("readOnly").hidden = state.canEdit !== false;
   impactView(report, openForm, {
     snapshot,
@@ -454,9 +485,77 @@ if (!FORGE && location.protocol.startsWith("http")) {
   };
 }
 createIcons({
-  icons: { ShieldAlert, ZoomIn, Download, Upload, ArrowLeftRight, RotateCcw },
+  icons: {
+    LayoutDashboard,
+    Cpu,
+    CircuitBoard,
+    GitPullRequest,
+    Layers,
+    Check,
+    History,
+    Box,
+    Settings,
+    Plus,
+    PanelsTopLeft,
+    ShieldAlert,
+    ZoomIn,
+    Download,
+    Upload,
+    ArrowLeftRight,
+    RotateCcw,
+  },
 });
 bindTree();
+const sidebar = document.querySelector(".sidebar nav");
+const routes = {
+  "layout-dashboard": () => document.querySelector(".top"),
+  "git-pull-request": () =>
+    $("network").hidden ? document.querySelector(".power") : $("network"),
+  "circuit-board": () =>
+    $("layout").hidden ? document.querySelector(".grid") : $("layout"),
+  layers: () => document.querySelector(".list"),
+  check: () => $("releaseBar"),
+  history: () => document.querySelector(".list"),
+  box: () => $("gate"),
+  settings: () => $("settings"),
+};
+function active(key) {
+  for (const button of sidebar.querySelectorAll("button")) {
+    if (button.dataset.view === key)
+      button.setAttribute("aria-current", "location");
+    else button.removeAttribute("aria-current");
+  }
+}
+function go(key) {
+  if (key === "box") {
+    $("gate").click();
+    return;
+  }
+  if (key === "layers" || key === "history")
+    $(key === "layers" ? "parts" : "history").click();
+  const target = routes[key]();
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start" });
+  active(key);
+}
+sidebar.onclick = (event) => {
+  const button = event.target.closest("button");
+  if (button) go(button.dataset.view);
+};
+$("examples").onclick = $("project").onclick = () => go("settings");
+$("history").addEventListener("click", () => active("history"));
+$("parts").addEventListener("click", () => active("layers"));
+active("layout-dashboard");
+const compact = matchMedia("(max-width:735px)");
+const workspace = document.querySelector(".workspace");
+function placeWorkspace() {
+  (compact.matches ? $("settings") : document.querySelector(".sidebar")).append(
+    workspace,
+  );
+}
+placeWorkspace();
+compact.addEventListener("change", placeWorkspace);
 if (FORGE)
   startPanel((key, data) => {
     issue = key;
