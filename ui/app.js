@@ -1,3 +1,4 @@
+import { downloadReport } from "./report";
 import { workspace } from "./workspace";
 import { choosePdb, exampleLabel } from "./pdb";
 import { evidence } from "../src/evidence";
@@ -695,3 +696,14 @@ if (FORGE)
     render();
   });
 else transact().catch(showError);
+
+$("pdf").onclick = async () => {
+  $("pdf").disabled = true;
+  try {
+    await downloadReport(state, issue);
+  } catch (e) {
+    showError(e);
+  } finally {
+    $("pdf").disabled = false;
+  }
+};

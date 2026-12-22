@@ -523,6 +523,7 @@ export function details(page, state, report, r, go) {
     );
     const line = node("div", "", "line");
     exports.append(line);
+    action(line, "Download PDF", () => $("pdf").click());
     action(line, "Export review", () => $("export").click());
     action(line, "Open audit history", () => go("history"));
   }
