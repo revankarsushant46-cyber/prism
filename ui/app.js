@@ -1,4 +1,3 @@
-import { downloadReport } from "./report";
 import { workspace } from "./workspace";
 import { choosePdb, exampleLabel } from "./pdb";
 import { evidence } from "../src/evidence";
@@ -714,7 +713,9 @@ else transact().catch(showError);
 $("pdf").onclick = async () => {
   $("pdf").disabled = true;
   try {
-    await downloadReport(state, issue);
+    const board = state;
+    const { downloadReport } = await import("./report.js");
+    await downloadReport(board, issue);
   } catch (e) {
     showError(e);
   } finally {

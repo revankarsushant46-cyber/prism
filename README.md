@@ -17,7 +17,7 @@ Overview shows saved margins. Select a component to open Power. Simulations rese
 
 For a fresh issue, try **Dual battery**. Compare B against the baseline, check the failing supply margin, then try C and verify all affected disciplines. This replaces the current board and budgets. Read [example assumptions](examples/dual-battery-pdb/README.md) and [team release steps](CODEGEIST.md).
 
-Prism checks each user's Jira access. A subtask without its own saved design offers a link to the visible parent. Existing child designs remain independent. Initial reads time out after nine seconds and offer Retry. The application cannot show that message if the host never loads the iframe or its JavaScript.
+Prism checks each user's Jira access. A subtask without its own saved design offers a link to the visible parent. Existing child designs remain independent. If Jira shows only grey placeholders, inspect failed frame requests in the browser Network panel. Starting Prism means the HTML arrived. Opening Prism means JavaScript started. Initial reads time out after nine seconds and offer Retry. Check Forge logs for the board read start and completed access checks. Avoid sharing tokens, headers or full network captures.
 
 
 Run `npm ci`, `npm test`, then `npm run build` with Node 22 or 24. Open dist/index.html locally or run `python3 -m http.server 3000 --directory dist`. With the server running, `python test/browser.py` uses Playwright and /usr/bin/chromium. Set FIREFOX=1 to exercise Playwright Firefox.

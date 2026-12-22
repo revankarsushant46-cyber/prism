@@ -122,3 +122,27 @@ test("startup recovers from a failed read and directs subtask reviewers to Jira"
   await card.children[2].onclick();
   assert.equal(opened, "/browse/HW-1");
 });
+
+test("late Jira context cannot start a read after timeout", async () => {
+  const { readPanel } = await import("../ui/start.mjs");
+  let finish,
+    reads = 0;
+  const context = new Promise((resolve) => {
+    finish = resolve;
+  });
+  const stages = [];
+  const bridge = async () => ({
+    view: { getContext: () => context },
+    invoke: () => {
+      reads++;
+    },
+  });
+  await assert.rejects(
+    readPanel(bridge, 10, (s) => stages.push(s)),
+    /getting Jira issue context/,
+  );
+  finish({ extension: { issue: { key: "PCB-1" } } });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(reads, 0);
+  assert.equal(stages.length, 1);
+});

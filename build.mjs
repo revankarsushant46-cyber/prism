@@ -6,6 +6,8 @@ for (const forge of [true, false]) {
   const result = await build({
     entryPoints: ["ui/app.js"],
     bundle: true,
+    loader: {".csv":"text"},
+    external: forge ? ["./report.js"] : [],
     loader: { ".csv": "text" },
     write: false,
     minify: true,
@@ -17,7 +19,25 @@ for (const forge of [true, false]) {
   if (forge) {
     fs.copyFileSync("ui/prism.svg", "static/prism.svg");
     fs.writeFileSync("static/app.js", js);
-    fs.writeFileSync("static/index.html", html);
+    await build({
+      entryPoints: ["ui/report.js"],
+      bundle: true,
+    loader: {".csv":"text"},
+      format: "esm",
+      minify: true,
+      target: ["chrome96", "firefox96", "safari15.4"],
+      outfile: "static/report.js",
+    });
+    const panel = html.replace(
+      "<main>",
+      `<section class="loadCard" id="prismBoot" role="status">
+      <h2>Starting Prism</h2><p>Loading the dashboard…</p>
+      <p>If this stays here, reload the Jira issue. If it persists, check whether the browser blocked app.js.</p>
+      </section><main hidden>`,
+    );
+    if (!panel.includes('id="prismBoot"'))
+      throw Error("Missing Forge startup panel");
+    fs.writeFileSync("static/index.html", panel);
     fs.writeFileSync("static/style.css", css);
   } else {
     fs.mkdirSync("dist", { recursive: true });

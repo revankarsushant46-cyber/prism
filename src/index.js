@@ -23,6 +23,7 @@ resolver.define("board", async ({ payload, context }) => {
   if (!id || !context.accountId) throw Error("Jira issue context required.");
   const { openIssue } = require("./access");
   const read = payload.type === "read";
+  if (read) console.info("Prism board read started");
   const key = "prism:" + id;
   const access = await openIssue({
     id,
@@ -32,6 +33,7 @@ resolver.define("board", async ({ payload, context }) => {
     request: (path) => api.asUser().requestJira(path),
   });
   if (read) {
+    console.info("Prism board access and storage checks finished");
     if (access.parentKey) return access;
     return { ...(access.saved || initial()), canEdit: access.canEdit };
   }

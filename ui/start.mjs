@@ -1,15 +1,21 @@
 // Time out only the initial read, never replay a mutation.
-export async function readPanel(bridge, ms = 9000) {
+export async function readPanel(bridge, ms = 9000, progress = () => {}) {
+  let active = true;
   let timer,
     stage = "connecting to the Forge bridge";
   try {
     return await Promise.race([
       (async () => {
         const { view, invoke } = await bridge();
+        if (!active) return;
+        stage = "getting Jira issue context";
+        progress("Waiting for Jira issue details…");
         const ctx = await view.getContext();
+        if (!active) return;
         const issue = ctx.extension?.issue?.key;
         if (!issue) throw Error("Open Prism from a Jira issue.");
         stage = "reading Jira permissions and the saved board";
+        progress("Checking Jira access and loading the saved board…");
         const data = await invoke("board", { type: "read" });
         if (data?.loadError) throw Error(data.loadError);
         return { issue, data };
@@ -29,6 +35,7 @@ export async function readPanel(bridge, ms = 9000) {
       }),
     ]);
   } finally {
+    active = false;
     clearTimeout(timer);
   }
 }
@@ -38,7 +45,8 @@ export async function startPanel(
   doc = document,
 ) {
   const main = doc.querySelector("main");
-  const card = doc.createElement("section");
+  const card =
+    doc.getElementById?.("prismBoot") || doc.createElement("section");
   card.className = "loadCard";
   main.before(card);
   main.hidden = true;
@@ -57,9 +65,11 @@ export async function startPanel(
     }
   };
   async function start() {
-    show("Opening Prism", "Checking Jira access and loading the saved board…");
+    show("Opening Prism", "Connecting to Forge…");
     try {
-      const { issue, data } = await readPanel(bridge);
+      const { issue, data } = await readPanel(bridge, 9000, (message) =>
+        show("Opening Prism", message),
+      );
       if (data.parentKey) {
         const key = data.parentKey;
         show(
