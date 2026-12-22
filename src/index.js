@@ -71,6 +71,7 @@ export async function audit(payload) {
   const report = summary(record);
   return {
     issueKey: issue.key,
+    ...require("./brief").brief(record, report, payload),
     related: (issue.fields?.issuelinks || []).slice(0, 15).map((link) => {
       const target = link.outwardIssue || link.inwardIssue;
       return {

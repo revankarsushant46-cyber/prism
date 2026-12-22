@@ -81,3 +81,31 @@ test("panel checks issue visibility before reading records", async () => {
   assert.equal(calls.length, 1);
   assert.ok(calls[0].startsWith("/rest/api/3/issue/45"));
 });
+test("Rovo separates a targeted simulation from saved release evidence", async () => {
+  const record = initial(),
+    { audit } = mock(true, record);
+  const r = await audit({
+    issueKey: "HW-1",
+    loadChangePct: "20",
+    loadRef: "u3",
+  });
+  assert.equal(r.simulation.checks[0].value, 870);
+  assert.equal(r.lowestCurrentMargin.margin_mA, -100);
+  assert.equal(r.checks[0].value, 800);
+  assert.equal(r.gate.result, false);
+  assert.equal(r.fieldChanges.find((c) => c.field === "Limit_mA").from, 1000);
+  assert.deepEqual(record, initial());
+});
+test("bad Rovo scenario never falls back to all loads", async () => {
+  const { audit } = mock(true, initial());
+  for (const data of [
+    { loadChangePct: "20", loadRef: "U1" },
+    { loadChangePct: "201" },
+    { loadRef: "U3" },
+    { loadChangePct: "abc" },
+  ]) {
+    const r = await audit({ issueKey: "HW-1", ...data });
+    assert.ok(r.simulation.error);
+    assert.equal(r.state, "Blocked");
+  }
+});
