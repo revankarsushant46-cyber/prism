@@ -16,7 +16,10 @@ function button(text, click) {
 }
 export const samplePos =
   "# Units = mm\n# Ref Val Package PosX PosY Rot Side\nBT1 Pack JST 6 24 90 top\nSW1 SW SO8 22 32 0 top\nVR1 Boost QFN 40 30 90 top\nVR2 Buck SO8 40 11 0 top\nM1 Motor JST 73 30 0 top\nU8 Logic QFN 66 11 45 top\nL1 Coil SMD 48 30 0 bottom";
+import labelLayout from "../src/label-layout";
+let mapObserver;
 export function mapBoard(state, r) {
+  mapObserver?.disconnect();
   const root = $("layout");
   root.replaceChildren();
   root.hidden = !state.positions;
@@ -33,23 +36,20 @@ export function mapBoard(state, r) {
   const header = node("div", "", "line");
   header.append(node("h2", "Component placement"), layer);
   const stage = node("div", "", "stageMap");
-  panel.append(stage, detail);
+  const viewport = node("div", "", "mapViewport");
+  viewport.append(stage);
+  panel.append(viewport, detail);
   root.append(
     header,
     panel,
     node(
       "small",
-      "Centroids in mm · top view · markers show orientation, not package size. Proximity alone cannot establish thermal coupling.",
+      "Dots show exact centres in top view. Dashed labels mark the underside. Shared centres do not establish physical contact.",
     ),
   );
-  const bounds = (k) => {
-    const values = points.map((p) => p[k]);
-    return [Math.min(...values), Math.max(...values)];
-  };
-  const [left, right] = bounds("x"),
-    [bottom, top] = bounds("y");
-  const scale = Math.max(right - left, (top - bottom) * 2, 1);
+  let selected;
   function draw() {
+    mapObserver?.disconnect();
     const visible = points.filter(
       (p) => layer.selectedIndex === 0 || p.side === layer.value,
     );
@@ -62,7 +62,13 @@ export function mapBoard(state, r) {
     }
     const btns = new Map();
     function choose(p) {
+      selected = p;
       select.value = p.ref;
+      const shared = visible.filter(
+        (q) => q !== p && q.x === p.x && q.y === p.y,
+      );
+      for (const [ref, mark] of links)
+        mark.classList.toggle("active", ref === p.ref);
       for (const [id, b] of btns)
         b.setAttribute("aria-pressed", String(p.ref === id));
       const part = r.rows.find((row) => row.ref === p.ref);
@@ -77,6 +83,15 @@ export function mapBoard(state, r) {
             (part ? "Unnamed part" : "No BOM match"),
         ),
         node("p", p.x + " × " + p.y + " mm · " + p.angle + "° · " + p.side),
+        ...(shared.length
+          ? [
+              node(
+                "strong",
+                "Shared centre · " +
+                  shared.map((q) => q.ref + " (" + q.side + ")").join(", "),
+              ),
+            ]
+          : []),
         node("small", "NEAREST PLACEMENTS"),
       );
       visible
@@ -91,18 +106,59 @@ export function mapBoard(state, r) {
           ),
         );
     }
+    const links = new Map();
     for (const p of visible) {
+      const mark = node("span", "", "mapLink");
+      links.set(p.ref, mark);
+      stage.append(mark);
       const b = button(p.ref, () => choose(p));
       b.className = p.side;
-      b.style.left = 50 + ((p.x - (left + right) / 2) * 85) / scale + "%";
-      b.style.top = 50 - ((p.y - (bottom + top) / 2) * 170) / scale + "%";
+      b.title =
+        p.ref +
+        " · " +
+        p.side +
+        " · " +
+        p.x +
+        ", " +
+        p.y +
+        " mm · " +
+        p.angle +
+        "°";
       b.style.setProperty("--rotation", -p.angle + "deg");
       stage.append(b);
       btns.set(p.ref, b);
       select.add(new Option(p.ref, p.ref));
     }
     select.onchange = () => choose(visible[select.selectedIndex]);
-    choose(visible.find((p) => p.ref === r.changed[0]) || visible[0]);
+    choose(
+      visible.includes(selected)
+        ? selected
+        : visible.find((p) => p.ref === r.changed[0]) || visible[0],
+    );
+    function arrange() {
+      if (!viewport.clientWidth) return;
+      const buttons = [...btns.values()];
+      const w = Math.max(...buttons.map((b) => b.offsetWidth)) + 14;
+      const h = Math.max(...buttons.map((b) => b.offsetHeight)) + 18;
+      const layout = labelLayout(points, visible, viewport.clientWidth, w, h);
+      stage.style.width = layout.width + "px";
+      stage.style.height = layout.height + "px";
+      layout.labels.forEach(({ x, y, cx, cy }, i) => {
+        const b = buttons[i],
+          mark = links.get(visible[i].ref);
+        b.style.left = cx + "px";
+        b.style.top = cy + "px";
+        Object.assign(mark.style, {
+          left: x + "px",
+          top: y + "px",
+          width: Math.hypot(cx - x, cy - y) + "px",
+          transform: "rotate(" + Math.atan2(cy - y, cx - x) + "rad)",
+        });
+      });
+    }
+    mapObserver = new ResizeObserver(arrange);
+    mapObserver.observe(viewport);
+    arrange();
   }
   layer.onchange = draw;
   draw();

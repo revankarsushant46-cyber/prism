@@ -4014,3 +4014,61 @@ main[data-page="power"] #railInfo small {
     border-radius: 0 0 0 6px;
   }
 }
+.placement {
+  grid-template-columns: minmax(0, 2fr) minmax(210px, 1fr);
+}
+.mapViewport {
+  overflow: auto;
+  max-height: 520px;
+  min-width: 0;
+  border-radius: 12px;
+  align-self: center;
+}
+.stageMap {
+  aspect-ratio: auto;
+  min-height: 180px;
+  isolation: isolate;
+}
+.stageMap button {
+  white-space: nowrap;
+  z-index: 1;
+}
+.stageMap button:after {
+  left: 50%;
+  top: -5px;
+  transform: translateX(-50%) rotate(var(--rotation));
+}
+.mapLink {
+  position: absolute;
+  height: 1px;
+  background: #eac1d1a6;
+  transform-origin: left center;
+  pointer-events: none;
+}
+.mapLink:before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  background: #ffdee7;
+  border-radius: 50%;
+}
+.mapLink.active,
+.mapLink.active:before {
+  background: #ffce80;
+  z-index: 1;
+}
+.mapLink.active:before {
+  box-shadow: 0 0 0 4px #ffc67a40;
+}
+.placeDetail {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .placement {
+    grid-template-columns: 100%;
+  }
+}
