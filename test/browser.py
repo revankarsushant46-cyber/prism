@@ -77,6 +77,9 @@ with sync_playwright() as pw:
  page('Overview')
  p.screenshot(path='../screen.png')
  page('Power')
+ assert 'Reduce all loads 12.5%' in p.inner_text('#deep')
+ p.select_option('[aria-label="Simulation target"]','U3')
+ assert '-170 mA' in p.inner_text('#deep')
  assert p.inner_text('#balance')=='100 mA over'
  assert p.locator('#fit').is_disabled()
  p.locator('#loads button').first.click()
@@ -98,6 +101,10 @@ with sync_playwright() as pw:
  assert 'Checked power' in Path(exp.value.path()).read_text()
  p.reload();check('Approved')
  click('gate');assert 'Checks passed' in p.inner_text('#releaseBody');click('releaseClose')
+ page('Engineering evidence')
+ with p.expect_download() as pdf:click('pdf')
+ pdf.value.save_as('../review.pdf')
+ assert Path('../review.pdf').read_bytes().startswith(b'%PDF-')
  page('History')
  assert 'Final approval' in p.inner_text('.audit-current')
  assert p.inner_text('.auditBadge.is-current')=='Active'
@@ -157,7 +164,14 @@ with sync_playwright() as pw:
  page('Power');click('editor');p.locator('#limits input').first.fill('40');click('submit')
  page('Power');click('editor');assert p.locator('#limits input').first.input_value()=='40'
  click('close');click('newBoard');assert p.locator('#linksPreview button').count()==3
+ p.locator('.wiring button').last.drag_to(p.locator('.wiring button').first)
+ assert p.locator('#editGrid details').last.locator('[data-field=rail]').input_value()=='BAT'
+ p.locator('.partsBar button').nth(1).drag_to(p.locator('.wiring button').nth(1))
+ assert p.locator('#editGrid details').last.locator('[data-field=input]').input_value()=='VCC'
+ p.locator('.wiring button').nth(1).drag_to(p.locator('.wiring button').last)
+ assert 'rejected' in p.inner_text('.draftStatus')
  click('close')
+ check('Data needed')
  click('dual');click('submit');check('Blocked')
  assert '3,648.8 / 3,000' in p.inner_text('#releaseFacts')
  assert '236.3 / 250' in p.inner_text('#releaseFacts')

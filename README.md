@@ -1,5 +1,14 @@
 # Prism 0.7 · PCB change review
 
+[Acceptance checklist and two-person demo](TEST-AND-DEMO.md)
+
+## Engineering tools
+
+- **Power → Compare fixes** compares signed headroom across design options. Choose a load or all loads and enter a change from −100% to +200%. This separate scenario starts from the saved BOM. The U1 sample keeps its specified loss fixed. A zero margin has no reserve. Validate real replacements against datasheets.
+- **Custom circuit** opens a draft. Drop a new converter or load onto a supply or drag an existing load onto a different source. Select a block to edit its fields. For keyboard or touch input use the add buttons and enter matching rail names. The diagram arranges the blocks automatically.
+- **Engineering evidence → Download PDF** generates a local report from the current board. It includes review notes and reviewer identifiers. Review it before sharing. Unsupported font characters appear as Unicode code points.
+- **Prism PCB Reviewer** accepts an issue key with optional loadRef and loadChangePct. For example, “Simulate U3 at +20% on PCB-1 and compare it with the saved current.” The action reads the issue as the caller. It cannot save a simulation or grant approval.
+
 ## Start here
 
 Use the top bar to start a custom circuit, load the dual battery example or import a BOM. These actions change the current board when you apply them. Use separate Jira issues for separate boards.
