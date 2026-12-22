@@ -15,6 +15,7 @@ for (const forge of [true, false]) {
   const js = result.outputFiles[0].text;
   fs.mkdirSync("static", { recursive: true });
   if (forge) {
+    fs.copyFileSync("ui/prism.svg", "static/prism.svg");
     fs.writeFileSync("static/app.js", js);
     fs.writeFileSync("static/index.html", html);
     fs.writeFileSync("static/style.css", css);
@@ -23,6 +24,13 @@ for (const forge of [true, false]) {
     fs.writeFileSync(
       "dist/index.html",
       html
+        .replace(
+          'href="prism.svg"',
+          () =>
+            'href="data:image/svg+xml;base64,' +
+            fs.readFileSync("ui/prism.svg", "base64") +
+            '"',
+        )
         .replace(
           /<link rel="stylesheet" href="style\.css"\s*\/?>/,
           () => "<style>" + css + "</style>",
