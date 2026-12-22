@@ -1,3 +1,6 @@
+import { energy } from "./energy";
+import { extract } from "../src/kicad";
+import { photoDraft } from "./photo";
 import { bind } from "../src/netlist";
 import { wizard, samplePos } from "./studio";
 import { carry } from "../src/studio";
@@ -102,6 +105,31 @@ export function showRails(r, state) {
       ),
       state.rules,
     );
+    const prior = $("energy").querySelector(".flowViewport");
+    const scroll = [prior?.scrollLeft || 0, prior?.scrollTop || 0];
+    energy(
+      rails,
+      simulated,
+      switches,
+      mode,
+      selected,
+      (rail) => {
+        selected = rail;
+        draw();
+        $("railInfo").scrollIntoView({ block: "nearest" });
+      },
+      (ref) => {
+        if (loads.some((p) => p.ref === ref)) {
+          $("consumer").value = ref;
+          control();
+          $("loadSlider").focus();
+          $("simulation").scrollIntoView({ block: "nearest" });
+        } else $("editor").click();
+      },
+      changes.size || overrides.size,
+    );
+    const viewport = $("energy").querySelector(".flowViewport");
+    if (viewport) viewport.scrollTo(...scroll);
     const preview = $("simResult");
     preview.replaceChildren();
     for (const stage of [...rails, ...switches]) {
@@ -243,10 +271,10 @@ export function importer(state, openForm, loadExample = false) {
   openForm(
     "Import board",
     `
- <p>Paste an EDA export or upload a CSV. Grouped designators need one reference per component. Missing engineering fields hold approval. Download the template to fill in those fields once per design.</p>
+ <p>Upload a CSV, extract components from a KiCad file or label a board photo manually. Review the draft before applying. Missing electrical data holds approval.</p>
  <div class="line"><button id="sample" type="button">Use battery example</button><button type="button" id="template">Download field template</button></div>
- <label>Rev B · CSV file<input type="file" id="file" accept=".csv"></label>
- <label>Rev B data<textarea id="csv" spellcheck="false"></textarea></label>
+ <label>Board file · CSV, KiCad or photo<input type="file" id="file" accept=".csv,.kicad_sch,.kicad_pcb,.net,.png,.jpg,.jpeg,.webp"></label><div id="extraction" aria-live="polite"></div>
+ <label>Candidate BOM · CSV<textarea id="csv" spellcheck="false"></textarea></label>
  <button id="mapColumns" type="button">Map CSV columns</button><div id="mapper"></div>
  <label>Placement · optional KiCad .pos or centroid CSV<input id="pos" type="file" accept=".pos,.csv,.cpl"></label>
  <label class="reuse"><input id="reuse" type="checkbox">Reuse current rail assignments and load profiles by reference</label>
@@ -258,6 +286,8 @@ export function importer(state, openForm, loadExample = false) {
  <small id="importStatus"></small>`,
     "Apply revision",
     () => {
+      if ($("csv").readOnly)
+        throw Error("Finish tagging the photo before applying.");
       const raw = $("csv").value;
       const merged = annotations ? merge(raw, annotations) : raw;
       let csv = $("reuse").checked ? carry(merged, state.bom) : merged;
@@ -295,6 +325,9 @@ export function importer(state, openForm, loadExample = false) {
     }
   };
   $("sample").onclick = () => {
+    $("csv").readOnly = false;
+    $("extraction").replaceChildren();
+    $("file").value = "";
     $("csv").value = example;
     net = "";
     $("net").value = "";
@@ -314,11 +347,55 @@ export function importer(state, openForm, loadExample = false) {
     $(id).onchange = async (e) => {
       const f = e.target.files[0];
       if (!f) return;
+      const host = $("extraction");
+      $("error").textContent = "";
+      if (id === "file") {
+        $("mapper").replaceChildren();
+        host.replaceChildren();
+        $("csv").value = "";
+        $("csv").readOnly = false;
+        if (!$("pos").files.length) pos = undefined;
+      }
       $("submit").disabled = true;
       try {
-        if (f.size > (id === "net" ? 3000000 : id === "pos" ? 120000 : 80000))
+        const native =
+          id === "file" && /\.(kicad_sch|kicad_pcb|net)$/i.test(f.name);
+        const photo = id === "file" && /\.(png|jpg|jpeg|webp)$/i.test(f.name);
+        if (
+          f.size >
+          (native || photo
+            ? 8000000
+            : id === "net"
+              ? 3000000
+              : id === "pos"
+                ? 120000
+                : 80000)
+        )
           throw Error("File too large.");
+        if (photo) {
+          await photoDraft(f, host, $("csv"));
+          return;
+        }
         const csv = await f.text();
+        if (!host.isConnected || e.target.files[0] !== f) return;
+        if (native) {
+          const draft = extract(csv);
+          $("csv").value = draft.csv;
+          if (draft.pos) {
+            pos = draft.pos;
+            $("pos").value = "";
+          }
+          host.textContent =
+            draft.count +
+            (draft.count === 1 ? " component" : " components") +
+            " extracted · " +
+            draft.excluded +
+            " excluded" +
+            (draft.pos ? " · PCB positions attached (Y-up)" : "") +
+            ". Verify fields and assign rail roles before release.";
+          status();
+          return;
+        }
         if (id === "net") net = csv;
         if (id === "pos") pos = csv;
         if (id === "file") {
@@ -331,7 +408,7 @@ export function importer(state, openForm, loadExample = false) {
       } catch (error) {
         $("error").textContent = error.message;
       } finally {
-        $("submit").disabled = false;
+        if (host.isConnected) $("submit").disabled = false;
       }
     };
   if (loadExample) $("sample").click();

@@ -167,14 +167,8 @@ function render() {
   $("olda").setAttribute("aria-pressed", String(baseline));
   $("newb").setAttribute("aria-pressed", String(!baseline));
   document.querySelector("aside").dataset.status = r.state;
-  text(
-    "passed",
-    r.checks.filter((c) => c.status === "pass").length +
-      " of " +
-      r.checks.length +
-      " passed",
-  );
-
+  const mass = r.checks[1];
+  text("passed", r.rows.length + " parts");
   text(
     "diff",
     r.changed.length +
@@ -188,7 +182,7 @@ function render() {
       ? "Illustration only · Demo Rev A baseline"
       : "U1  ·  REG-1000  →  " + r.rows.find((p) => p.ref === "U1").mpn,
   );
-  $("checks").innerHTML = r.checks
+  $("checks").innerHTML = [mass]
     .map(
       (c) =>
         '<div class="metric ' +
@@ -209,14 +203,33 @@ function render() {
   const [power] = r.checks;
   text(
     "margin",
-    power.value == null
-      ? "Current margin unavailable"
-      : "Current margin   " +
-          (power.max > power.value ? "+" : "") +
-          format(power.max - power.value) +
-          " mA",
+    mass.value == null
+      ? "Missing mass · " +
+          r.rows
+            .filter((p) => p.mass == null)
+            .map((p) => p.ref)
+            .join(", ")
+      : format(Math.abs(mass.max - mass.value)) +
+          " g " +
+          (mass.value > mass.max ? "over budget" : "remaining"),
   );
-
+  const group = new Map();
+  for (const part of r.rows)
+    if (part.mass != null) {
+      const key = part.role || part.ref.replace(/\d+$/, "");
+      group.set(key, (group.get(key) || 0) + part.mass);
+    }
+  for (const [name, total] of [...group]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)) {
+    const row = document.createElement("div");
+    row.className = "massRow";
+    const bar = document.createElement("meter");
+    bar.max = Math.max(1, mass.value || mass.max, total);
+    bar.value = total;
+    row.append(name, bar, format(total) + " g");
+    $("checks").append(row);
+  }
   text(
     "why",
     power.status === "fail"
@@ -492,8 +505,8 @@ function render() {
       row(
         [
           ref,
-          a.get(ref)?.mpn,
-          p?.mpn,
+          a.get(ref)?.mpn || a.get(ref)?.value || a.get(ref)?.footprint,
+          p?.mpn || p?.value || p?.footprint,
           ...(r.rails ? [p?.role, p?.rail, p?.load, p?.peak] : [p?.load]),
           p?.limit,
           p?.mass,
@@ -527,6 +540,7 @@ function render() {
   pages.update(state, report, r, imported);
 }
 function openForm(title, html, label, fn) {
+  $("submit").disabled = false;
   text("dialogTitle", title);
   text("error", "");
   $("fields").innerHTML = html;

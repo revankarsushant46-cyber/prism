@@ -112,10 +112,12 @@
           <h1 id="boardTitle" tabindex="-1"></h1>
           <p id="description"></p>
         </div>
-        <button
-          data-pages="overview power pcb bom reviews history evidence"
-          id="compare"
-        >
+        <button data-pages="power" data-click="newBoard">
+          Build power tree
+        </button>
+        <button data-pages="evidence" id="pdf">Download PDF</button>
+        <button data-pages="pcb" data-click="import">Add placement</button>
+        <button data-pages="overview bom reviews" id="compare">
           <i data-lucide="arrow-left-right"></i>Compare revisions
         </button>
       </div>
@@ -184,7 +186,7 @@
         <button class="primary" id="action"></button>
       </aside>
       <div
-        data-pages="overview evidence"
+        data-pages="overview"
         id="releaseFacts"
         aria-label="Saved engineering values"
       ></div>
@@ -192,9 +194,12 @@
         <div class="powerArea">
           <section id="network" hidden>
             <div class="line">
-              <h2>Power distribution</h2>
+              <h2>
+                <span data-pages="overview">Rail margins</span
+                ><span data-pages="power">Energy flow</span>
+              </h2>
               <button data-pages="overview" data-open="power">
-                Inspect rails</button
+                View energy flow</button
               ><button data-pages="power" id="editor">
                 Edit rails &amp; limits</button
               ><button data-pages="power" id="sheet">
@@ -202,8 +207,9 @@
               </button>
             </div>
             <p id="gaps"></p>
+            <div id="energy" data-pages="power"></div>
             <div class="networkBody">
-              <div id="railList"></div>
+              <div id="railList" data-pages="overview"></div>
               <div data-pages="power" id="railInfo"></div>
             </div>
             <div id="simulation" data-pages="power">
@@ -229,9 +235,13 @@
           </section>
           <section class="power">
             <div class="line powerhead">
-              <h2><i data-lucide="git-pull-request"></i>Power tree</h2>
+              <h2>
+                <i data-lucide="git-pull-request"></i
+                ><span data-pages="overview">Power tree</span
+                ><span data-pages="power">Energy flow · single rail</span>
+              </h2>
               <button data-pages="overview" data-open="power">
-                Simulate loads <i data-lucide="arrow-up-right"></i>
+                View energy flow <i data-lucide="arrow-up-right"></i>
               </button>
               <div data-pages="power" class="rev">
                 <button id="treeA">Rev A</button
@@ -292,7 +302,7 @@
           </button>
         </section>
       </div>
-      <div data-pages="power" id="loadDetails"></div>
+
       <div data-pages="pcb">
         <section id="layout" hidden></section>
         <section id="noLayout" hidden>
@@ -326,7 +336,7 @@
           </section>
           <section>
             <div class="line">
-              <h2>Engineering limits</h2>
+              <h2>Assembly mass</h2>
               <small id="passed"></small>
             </div>
             <div id="checks"></div>
@@ -393,8 +403,7 @@
         <div id="methods"></div>
         <div id="proof"></div>
         <div class="line">
-          <button id="pdf">Download PDF</button
-          ><button data-click="gate">Explain checks</button
+          <button data-click="gate">Explain checks</button
           ><button data-click="export">Export review</button>
         </div>
       </div>

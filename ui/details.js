@@ -138,63 +138,6 @@ export function details(page, state, report, r, go) {
     );
     action(foot, "Inspect parts", () => go("bom"));
   } else if (page === "power") {
-    const stages = r.rails || [
-      {
-        ref: "U1",
-        rail: "Single rail",
-        steady: r.checks[0].value,
-        limit: r.checks[0].max,
-        dissipation: current.get("U1")?.loss,
-        temp: r.checks[2].value,
-      },
-    ];
-    const card = panel(
-      "Saved rail headroom",
-      r.rails
-        ? "Coincident peak current is checked separately on each rail. Temperature uses steady dissipation."
-        : "The single-rail BOM supplies one current profile and a fixed loss for U1.",
-    );
-    for (const p of stages) {
-      const draw = r.rails ? p.peak : p.steady;
-      const strip = node("div", "", "railBudget"),
-        bar = node("div", "", "budgetTrack"),
-        fill = node("div", "");
-      const valid = draw != null && p.limit > 0;
-      const pct = valid ? (100 * draw) / p.limit : null;
-      fill.style.width = valid ? Math.min(100, pct) + "%" : "0%";
-      if (valid && pct > 100) fill.className = "excess";
-      bar.append(fill);
-      strip.append(
-        node("b", p.ref + " · " + p.rail),
-        bar,
-        node("strong", valid ? fmt(pct, "%") : "Incomplete"),
-        node(
-          "span",
-          valid ? fmt(p.limit - draw, "mA") + " margin" : "Check inputs",
-        ),
-      );
-      card.append(strip);
-    }
-    if (stages.length)
-      matrix(
-        card,
-        ["Stage", "Voltage", "Demand", "Loss", "Junction"],
-        stages.map((p) => [
-          p.ref,
-          fmt(p.voltage, "V"),
-          fmt(r.rails ? p.peak : p.steady, "mA"),
-          fmt(p.dissipation, "W"),
-          fmt(p.temp, "°C"),
-        ]),
-      );
-    else
-      card.append(
-        node(
-          "p",
-          "Assign source and converter roles to calculate rail margins.",
-        ),
-      );
-    action(card, "View calculations", () => go("evidence"));
     const { items, options } = advice(r, state);
     const compare = panel(
       "Compare fixes",
@@ -290,7 +233,12 @@ export function details(page, state, report, r, go) {
         ["Ref", "Part", "X / Y (mm)", "Rotation", "Side"],
         points.map((p) => [
           p.ref,
-          current.get(p.ref)?.mpn || "Unmatched",
+          current.has(p.ref)
+            ? current.get(p.ref).mpn ||
+              current.get(p.ref).value ||
+              current.get(p.ref).footprint ||
+              "—"
+            : "Unmatched",
           fmt(p.x) + " / " + fmt(p.y),
           fmt(p.angle, "°"),
           p.side,

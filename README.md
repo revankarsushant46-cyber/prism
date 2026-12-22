@@ -30,11 +30,20 @@ Run `npm ci`, `npm test`, then `npm run build` with Node 22 or 24. Open dist/ind
 4. Edit rails & limits to change design assumptions. A saved change clears final approval. Complete affected reviews with evidence, approve only when checks permit and export the review. Reset demo returns to the legacy U1 example.
 5. Custom circuit opens an editable source, converter and load. Link by matching the input rail to its driver. Click an entry in the route preview to change it. A new design replaces the current candidate, keeping the comparison baseline. Use the importer to provide your own baseline.
 
+### Finding the energy flowchart
+
+Select **Dual battery → Load candidate → View energy flow** or use **Power** in the sidebar. Follow the paths from the active source through converters to the loads. Path thickness represents input power. Series parts appear as loss branches. Select a consumer to change its steady or peak current. The single-regulator demo shows current only because the BOM does not include voltage. Narrow screens show the branches vertically.
+
 ### Importing a real board
+
+- **Import BOM → Board file** accepts a single-sheet KiCad schematic (.kicad_sch), board (.kicad_pcb) or exported S-expression netlist (.net). Review the extracted CSV before applying. Basic fields include reference, value, MPN, footprint and named Prism custom properties. Hidden library definitions, power symbols with # references, explicit DNP and excluded components are skipped. Use an annotated, flattened netlist or CSV for hierarchical designs. Native input is limited to 8 MB and the generated CSV must fit the project limit.
+- PCB footprints supply placement coordinates in millimetres. Prism flips the KiCad board Y axis so positive Y points up. Check side and orientation before use. Electrical roles, ratings, load profiles and connectivity require review. Open **Power → Edit rails & limits** to complete them.
+- **Photo tagging** accepts a PNG, JPEG or WebP up to 8 MB. Click a component on the image, enter its reference plus a value or MPN and choose **Add part**. Select **Finish tagging** to review the draft CSV. The photo and markers stay local and temporary. This is manual identification. No ratings, scale or physical coordinates are inferred.
+
 
 - Load a raw CSV and select Map CSV columns. Choose the reference field and other destinations, then Use mapped columns. Comma, tab, semicolon and pipe delimiters are recognized. Export Excel to CSV first.
 - Add optional KiCad ASCII .pos or centroid CSV with Ref, PosX, PosY, Rot, Side. Column aliases include Designator, Mid X, Mid Y, Rotation and Layer. Coordinates default to mm. KiCad inch headers and explicit mm, in or mil suffixes are supported. Both sides use a top-view coordinate system. No outline or copper geometry is inferred. Up to 1,500 placements and 120 kB per placement import.
-- For a netlist, assign roles first via BOM fields or an engineering sheet. Add a KiCad S-expression .net export with named pin functions. The helper associates single VIN/VDD/VCC/VBAT/IN or VOUT/OUT nets according to role, detects conflicts and leaves ambiguous nets for manual review. Confirm the results against the design. It cannot discover load profiles from connectivity or interpret arbitrary switches, multi-output devices or native .kicad_sch, ODB++ or IPC-2581 files.
+- For a netlist, assign roles first via BOM fields or an engineering sheet. Add a KiCad S-expression .net export with named pin functions. The helper associates single VIN/VDD/VCC/VBAT/IN or VOUT/OUT nets according to role, detects conflicts and leaves ambiguous nets for manual review. Confirm the results against the design. It cannot discover load profiles from connectivity or interpret arbitrary switches, multi-output devices or ODB++ or IPC-2581 files.
 - Enable reuse on a new import to carry role, rail, voltage and current profiles by reference. Device specifications carry over only when nonempty MPN and footprint match. Recheck references after reannotation. Project budgets persist in the current local browser or Forge issue. Placement must be supplied again on replacement BOMs. One active board per issue or browser origin.
 - For a MOSFET, see examples/resistive.csv. Rds_on_mOhm replaces both fixed loss columns. Prism approximates full-rail conduction loss with I²R using downstream current before series dissipation. This first-order estimate assumes small voltage drop and no switching losses. Never double count device losses. Thermal estimates use steady dissipation and user-provided thermal resistance. Fixed series watts remain fixed in the simulator. The old U1 demo has no efficiency data, so its supplied losses remain static.
 
@@ -52,7 +61,7 @@ The same Rev B design is in examples/battery.csv. For the two-file workflow, imp
 
 ### Import contract
 
-Use comma-separated UTF-8 data, a header row, decimal points and one unit per column. The 20,000-character limit applies to inputs and merged revisions. The importer supports CSV exports, not native schematic or netlist files. It accepts Reference, References, RefDes, Designator or Designators. Quote grouped designators such as "R1, R2". Qty must match the count. Export individual references instead of ranges. Unknown columns are dropped. Pre-filter DNP rows.
+Use comma-separated UTF-8 data, a header row, decimal points and one unit per column. The 20,000-character limit applies to inputs and merged revisions. Native imports are converted to CSV before validation. It accepts Reference, References, RefDes, Designator or Designators. Quote grouped designators such as "R1, R2". Qty must match the count. Export individual references instead of ranges. Unknown columns are dropped. Pre-filter DNP rows.
 
 Start with an EDA export, download the field template, add engineering values and reuse the resulting sheet across revisions. Matching uses reference designators. Include MPN, footprint and value in the sheet to detect accidental reuse. Conflicting populated fields and orphaned sheet references fail the import. Missing values remain unknown. The input can also contain all fields directly as schematic custom fields.
 

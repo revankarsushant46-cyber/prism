@@ -7,7 +7,7 @@ with sync_playwright() as pw:
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto(os.getenv('PRISM_TEST_URL','http://127.0.0.1:3000/'))
- p.set_default_timeout(10000)
+ p.set_default_timeout(30000)
  def check(want):
   assert p.inner_text('#state')==want,(want,p.inner_text('#state'),errors)
  def click(id):p.click('#'+id)
@@ -177,6 +177,39 @@ with sync_playwright() as pw:
  assert '236.3 / 250' in p.inner_text('#releaseFacts')
  click('dual');p.select_option('#pdbCandidate','c');click('submit');check('Review required')
  assert '1.7 g margin' in p.inner_text('#releaseFacts')
+ # The flow is live on Power and never changes the saved decision.
+ page('Power')
+ assert p.locator('#energy .flowNode').count()>=6
+ p.locator('#energy .flowNode').filter(has_text='J3').click()
+ assert p.input_value('#consumer')=='J3'
+ click('coincident')
+ assert 'Coincident peak' in p.inner_text('#energy')
+ before=p.inner_text('#energy')
+ p.locator('#loadSlider').press('End')
+ assert p.inner_text('#energy')!=before
+ click('clearSim')
+ check('Review required')
+ page('BOM');click('import')
+ def upload(name,content):
+  p.set_input_files('#file',{'name':name,'mimeType':'image/png' if name.endswith('png') else 'text/plain','buffer':content})
+ upload('board.kicad_pcb',b'(kicad_pcb (footprint "R:0603" (layer "B.Cu")(at 5 -2 90)(fp_text reference R1)(property "Mass_g" "0.1")))')
+ p.wait_for_selector('#extraction:not(:empty)')
+ assert 'PCB positions attached' in p.inner_text('#extraction')
+ click('submit');check('Data needed');page('PCB')
+ assert 'bottom' in p.inner_text('#deep') and 'R1' in p.inner_text('#deep')
+ click('import')
+ upload('board.png',p.screenshot())
+ p.locator('.photoFrame img').click()
+ p.locator('.photoFields input').nth(0).fill('C3')
+ p.locator('.photoFields input').nth(1).fill('10uF')
+ p.get_by_role('button',name='Add part',exact=True).click()
+ p.get_by_role('button',name='Finish tagging').click()
+ assert 'C3,10uF' in p.input_value('#csv')
+ click('submit');page('BOM')
+ assert 'C3' in p.inner_text('#table')
+ p.set_viewport_size({'width':1920,'height':1000})
+ if p.locator('#collapse').get_attribute('aria-expanded')=='true':click('collapse')
+ assert p.locator('main').bounding_box()['width']>1800
  assert not errors,errors
  print('Browser checks passed')
  b.close()

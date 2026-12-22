@@ -69,7 +69,13 @@ export function mapBoard(state, r) {
       const dist = (q) => Math.hypot(p.x - q.x, p.y - q.y);
       detail.replaceChildren(
         select,
-        node("h3", part?.mpn || part?.value || "No BOM match"),
+        node(
+          "h3",
+          part?.mpn ||
+            part?.value ||
+            part?.footprint ||
+            (part ? "Unnamed part" : "No BOM match"),
+        ),
         node("p", p.x + " × " + p.y + " mm · " + p.angle + "° · " + p.side),
         node("small", "NEAREST PLACEMENTS"),
       );

@@ -1692,7 +1692,7 @@ main {
   width: auto;
   margin: 0 0 0 var(--rail);
   padding: 0 clamp(23px, 3vw, 54px) 64px;
-  max-width: 1480px;
+  max-width: none;
 }
 .sidebar {
   background: var(--side);
@@ -3681,4 +3681,336 @@ aside[data-status="Approved"] {
   font-size: 13px;
   line-height: 1.6;
   overflow-wrap: anywhere;
+}
+/* Views adapt to the actual space left by the navigation rail. */
+main[data-page="reviews"] aside[data-status] {
+  min-height: 0;
+  padding: 14px 20px;
+  background: var(--tint);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+main[data-page="reviews"] aside[data-status] .silicon,
+main[data-page="reviews"] #why {
+  display: none;
+}
+main[data-page="reviews"] aside[data-status] > div {
+  padding: 0;
+  max-width: none;
+}
+main[data-page="reviews"] #state {
+  color: var(--accent);
+}
+main[data-page="reviews"] #action {
+  color: var(--surface);
+  background: var(--accent);
+  max-width: none;
+}
+main[data-page="reviews"] #action:disabled {
+  color: var(--muted);
+  background: var(--surface);
+}
+body select,
+dialog select,
+#fields select,
+.findRows select {
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 36px 10px 13px;
+  border: 1px solid var(--wire);
+  border-radius: 11px;
+  background-color: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  text-overflow: ellipsis;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+    linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+  background-size: 6px 6px;
+  background-position:
+    calc(100% - 19px) 52%,
+    calc(100% - 13px) 52%;
+  background-repeat: no-repeat;
+}
+body select:hover,
+body select:focus {
+  border-color: var(--accent);
+  outline-color: var(--accent);
+}
+option {
+  background: var(--surface);
+  color: var(--text);
+}
+@supports (appearance: base-select) {
+  body select,
+  dialog select,
+  #fields select,
+  .findRows select,
+  select::picker(select) {
+    appearance: base-select;
+    background-image: none;
+    padding-right: 12px;
+  }
+  select::picker(select) {
+    padding: 6px;
+    margin-block: 5px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--wire);
+    border-radius: 13px;
+    box-shadow: 0 12px 30px #35041721;
+    max-height: min(45vh, 330px);
+  }
+  select::picker-icon,
+  option::checkmark {
+    color: var(--accent);
+  }
+  option {
+    padding: 9px 11px;
+    border-radius: 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  option:is(:hover, :focus, :checked) {
+    color: var(--accent);
+    background: var(--tint);
+  }
+}
+#extraction:not(:empty) {
+  background: var(--tint);
+  padding: 14px;
+  border-radius: 12px;
+  line-height: 1.5;
+}
+.photoFrame {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+}
+.photoFrame img {
+  display: block;
+  max-width: 100%;
+  max-height: 350px;
+  cursor: crosshair;
+}
+.photoFrame span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #761a3d;
+  color: white;
+  padding: 1px 6px;
+  border: 1px solid white;
+  border-radius: 9px;
+  pointer-events: none;
+}
+.photoFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 8px;
+}
+#extraction button {
+  display: inline-flex;
+  margin: 3px;
+  font-size: 12px;
+}
+#extraction small {
+  display: block;
+  margin: 6px;
+}
+.flowCaption,
+.massRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.massRow {
+  margin: 12px 0;
+  font-size: 13px;
+}
+.massRow meter {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.massRow meter::-webkit-meter-optimum-value {
+  background: var(--accent);
+}
+.flowCaption {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  color: var(--accent);
+  flex-wrap: wrap;
+}
+.flowViewport {
+  max-height: 460px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background:
+    radial-gradient(ellipse at 12% 40%, var(--tint), transparent 62%),
+    var(--surface);
+  padding: 9px;
+  margin-bottom: 8px;
+}
+.flowCanvas {
+  position: relative;
+  min-height: 88px;
+}
+.flowCanvas svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--wire);
+}
+.flowCanvas path {
+  vector-effect: non-scaling-stroke;
+}
+.spark {
+  stroke: var(--accent);
+  stroke-dasharray: 7 19;
+  animation: runCurrent 1.7s linear infinite;
+}
+@keyframes runCurrent {
+  to {
+    stroke-dashoffset: -52;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spark {
+    animation: none;
+  }
+}
+#energy .flowNode {
+  position: absolute;
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  text-align: left;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 7px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--wire);
+  height: 68px;
+  background: var(--tile);
+  color: var(--text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#energy .flowNode > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+#energy .flowNode small {
+  font-size: 11px;
+  color: var(--muted);
+}
+#energy .flowNode:is(:hover, [aria-pressed="true"]) {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+#energy .overshoot {
+  border-color: var(--danger);
+}
+#energy .overshoot small {
+  color: var(--danger);
+  font-weight: 600;
+}
+#energy > small {
+  color: var(--muted);
+}
+#network,
+#energy,
+.networkBody,
+.powerArea,
+.analysis {
+  min-width: 0;
+}
+#network > .line {
+  flex-wrap: wrap;
+}
+main[data-page="power"] .analysis {
+  grid-template-columns: minmax(0, 1fr);
+}
+main[data-page="power"] #railInfo {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+main[data-page="power"] #railInfo :is(p, small, h3) {
+  margin: 0;
+  padding: 3px;
+  border: none;
+}
+main[data-page="power"] #railInfo small {
+  flex-basis: 100%;
+}
+@media (min-width: 1100px) {
+  main:is([data-page="pcb"], [data-page="settings"]) #deep {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  #deep > * {
+    min-width: 0;
+  }
+  #proof {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+    gap: 16px;
+  }
+  #proof section {
+    margin: 0;
+  }
+  main[data-page="reviews"] #deep .detailPanel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+    gap: 16px;
+  }
+  #deep .detailPanel:has(.signoff) > :is(h2, p) {
+    grid-column: 1/-1;
+  }
+  .signoff {
+    align-self: start;
+  }
+}
+@media (max-width: 780px) {
+  .flowViewport {
+    max-height: 390px;
+  }
+  .flowCanvas {
+    height: auto !important;
+    min-width: 0 !important;
+    display: grid;
+    gap: 9px;
+  }
+  .flowCanvas svg {
+    display: none;
+  }
+  #energy .flowNode {
+    position: relative;
+    top: auto !important;
+    left: auto !important;
+    width: calc(100% - var(--indent)) !important;
+    margin-left: var(--indent);
+  }
+  #energy .child:before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: -12px;
+    height: 45px;
+    width: 9px;
+    border-left: 2px solid var(--wire);
+    border-bottom: 2px solid var(--wire);
+    border-radius: 0 0 0 6px;
+  }
 }

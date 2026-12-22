@@ -6,8 +6,8 @@ const $ = (id) => document.getElementById(id);
 const views = {
   overview: ["Overview", ""],
   power: [
-    "Power distribution",
-    "Select a load or rail to inspect its contribution. Simulations leave saved checks unchanged.",
+    "Power & simulation",
+    "Follow energy from supply to load. Select a branch to simulate demand.",
   ],
   pcb: [
     "PCB inspection",
@@ -15,7 +15,7 @@ const views = {
   ],
   bom: [
     "Bill of materials",
-    "Compare candidate parts with Rev A. Filter the table to isolate changed references.",
+    "Import a KiCad design, label a board photo or compare a CSV with the baseline.",
   ],
   reviews: [
     "Release reviews",
@@ -227,30 +227,6 @@ export function workspace(changeList) {
     $("editSettings").textContent = r.rails ? "Edit limits" : "Edit BOM";
     $("editSettings").disabled = state.canEdit === false;
     $("editSettings").onclick = () => $(r.rails ? "editor" : "import").click();
-    $("loadDetails").replaceChildren();
-    const consumers = r.rows.filter((p) =>
-      r.rails ? p.role === "load" : p.ref !== "U1",
-    );
-    if (consumers.length) {
-      const card = node("section", "");
-      card.append(node("h2", "Saved load breakdown"));
-      for (const p of consumers) {
-        const row = node("div", "", "loadRow");
-        row.append(
-          node("b", p.ref),
-          node("span", p.mpn || p.value || "—"),
-          node("span", p.rail || p.input || (r.rails ? "—" : "U1")),
-          node(
-            "strong",
-            (p.load ?? "—") +
-              " mA" +
-              (r.rails ? " steady · " + (p.peak ?? "—") + " mA peak" : ""),
-          ),
-        );
-        card.append(row);
-      }
-      $("loadDetails").append(card);
-    }
   }
   return { go, update };
 }
