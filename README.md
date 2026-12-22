@@ -64,7 +64,7 @@ The earlier U1-only schema stays available for legacy files. Its load field is a
 ## Forge development
 The static directory is the Forge Custom UI bundle. The manifest contains the team’s existing app ID. Preserve it for team deployments. Independent forks need their own registration. With a logged-in Forge CLI, run forge lint, forge deploy -e development and forge install -e development on a Jira test site. Open Prism from the issue actions. Rebuild before deploying changes.
 
-The resolver stores a shared record per issue in Forge KVS. It checks Jira permissions and uses version checks and a short per-issue lock to reduce conflicting edits. History is limited to 30 events. Any issue editor can sign off. This prototype does not enforce independent approval or certify board safety.
+The resolver stores a shared record per issue in Forge KVS. It checks Jira permissions and uses version checks and a short per-issue lock to reduce conflicting edits. History retains the latest 30 events plus older sign-offs still in force. History → Export audit log includes those sign-offs. If legacy events have already expired, Prism shows any surviving reviewer notes separately. This is a bounded record, not a permanent audit archive. Any issue editor can sign off. This prototype does not enforce independent approval or certify board safety.
 
 ## Release review
 

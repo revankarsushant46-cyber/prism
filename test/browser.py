@@ -65,7 +65,16 @@ with sync_playwright() as pw:
  assert 'Checked power' in Path(exp.value.path()).read_text()
  p.reload();check('Approved')
  click('gate');assert 'Checks passed' in p.inner_text('#releaseBody');click('releaseClose')
- click('history');assert 'approve' in p.inner_text('#table')
+ click('history')
+ assert 'Final approval' in p.inner_text('.audit-current')
+ assert p.inner_text('.auditBadge.is-current')=='Active'
+ with p.expect_download() as audit:p.locator('.auditBanner button').click()
+ log=Path(audit.value.path()).read_text()
+ assert 'Final approval (current)' in log
+ for domain in ['power','thermal','mechanical']:assert 'Checked '+domain in log
+ p.set_viewport_size({'width':375,'height':800})
+ assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+ p.set_viewport_size({'width':1280,'height':950})
  click('parts');click('import')
  p.fill('#csv','bad');click('submit');assert p.inner_text('#error')
  p.fill('#csv','Reference,MPN,Load_mA,Limit_mA\nU1,X,,1000\nU2,Y,560,');click('submit');check('Data needed')
