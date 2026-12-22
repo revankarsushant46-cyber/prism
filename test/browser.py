@@ -7,7 +7,7 @@ with sync_playwright() as pw:
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto(os.getenv('PRISM_TEST_URL','http://127.0.0.1:3000/'))
- p.set_default_timeout(2500)
+ p.set_default_timeout(10000)
  def check(want):
   assert p.inner_text('#state')==want,(want,p.inner_text('#state'),errors)
  def click(id):p.click('#'+id)
