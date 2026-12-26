@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   Cpu,
   CircuitBoard,
+  Network,
   GitPullRequest,
   Layers,
   Check,
@@ -673,6 +674,7 @@ createIcons({
     LayoutDashboard,
     Cpu,
     CircuitBoard,
+    Network,
     GitPullRequest,
     Layers,
     Check,
@@ -701,6 +703,9 @@ const pages = workspace((isHistory) => {
     if (!state) return;
     render();
   }
+}, async (op) => {
+  await transact(op);
+  pages.go("explorer");
 });
 if (FORGE)
   startPanel((key, data) => {

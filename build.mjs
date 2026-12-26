@@ -1,14 +1,13 @@
 import { build } from "esbuild";
 import fs from "node:fs";
 const html = fs.readFileSync("ui/index.html", "utf8"),
-  css = fs.readFileSync("ui/style.css", "utf8");
+  css = ["style","explorer"].map(name=>fs.readFileSync("ui/"+name+".css","utf8")).join("\n");
 for (const forge of [true, false]) {
   const result = await build({
     entryPoints: ["ui/app.js"],
     bundle: true,
-    loader: {".csv":"text"},
+    loader: { ".csv": "text", ".md": "text" },
     external: forge ? ["./report.js"] : [],
-    loader: { ".csv": "text" },
     write: false,
     minify: true,
     target: ["chrome96", "firefox96", "safari15.4"],

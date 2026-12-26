@@ -49,7 +49,9 @@
         <nav aria-label="Workspace">
           <button data-view="overview" title="Overview" aria-label="Overview">
             <i data-lucide="layout-dashboard"></i><span>Overview</span></button
-          ><button data-view="power" title="Power" aria-label="Power">
+          ><button data-view="explorer" title="Circuit Explorer" aria-label="Circuit Explorer">
+            <i data-lucide="network"></i><span>Circuit Explorer</span>
+          </button><button data-view="power" title="Power" aria-label="Power">
             <i data-lucide="git-pull-request"></i><span>Power</span></button
           ><button data-view="pcb" title="PCB" aria-label="PCB">
             <i data-lucide="circuit-board"></i><span>PCB</span></button
@@ -103,6 +105,7 @@
           <button id="newBoard">
             <i data-lucide="plus"></i>Custom circuit
           </button>
+          <button id="helpDesk" title="Support and privacy" aria-label="Support and privacy">Help</button>
           <button id="theme" aria-label="Dark mode" title="Dark mode">
             <i data-lucide="moon"></i><i data-lucide="sun"></i>
           </button>
@@ -127,6 +130,7 @@
         sign off.
       </p>
       <p id="message" role="status"></p>
+      <section data-pages="explorer" id="explorer"></section>
       <aside data-pages="overview reviews">
         <i data-lucide="shield-alert"></i>
         <div>
@@ -410,6 +414,7 @@
       </div>
       <section data-pages="settings" id="settings">
         <h2>Workspace</h2>
+        <div id="preferences"></div>
         <div class="setting">
           <div>
             <b>Dark mode</b>
@@ -467,6 +472,19 @@
         <button id="releaseClose" aria-label="Close">✕</button>
       </div>
       <div id="releaseBody"></div>
+    </dialog>
+    <dialog id="helpDialog" aria-labelledby="helpTitle">
+      <div class="line"><h2 id="helpTitle">Help center</h2>
+        <button id="closeHelp">Close</button></div>
+      <div class="cxTabs"><button id="supportTab">Customer support</button><button id="policyTab">Privacy policy</button></div>
+      <article id="supportCopy">
+        <h3>Contact Prism</h3>
+        <p>For bug reports, installation help or accessibility issues, email <a href="mailto:satvikmunnu@gmail.com?subject=Prism%20support">satvikmunnu@gmail.com</a>.</p>
+        <p>Include your browser, Prism version or commit if known, steps to reproduce and what you expected. Use synthetic examples and redact screenshots. Keep credentials, installation links, customer names and proprietary design files out of email.</p>
+        <h3>Missing wires?</h3><p>Components lists the inventory. Use the rail editor to model power relationships. Import a KiCad .net export for pin membership. Placement coordinates describe physical position only.</p>
+        <h3>Local storage unavailable?</h3><p>Export your work before closing the tab. Private browsing and file URLs can limit persistence. Serve the local build from a stable origin for repeat visits.</p>
+      </article>
+      <article id="privacyCopy" hidden></article>
     </dialog>
     <script src="app.js"></script>
   </body>

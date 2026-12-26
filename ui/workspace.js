@@ -1,3 +1,5 @@
+import { explorer } from "./explorer";
+import { setupPreferences } from "./preferences";
 import { details } from "./details";
 import { explain } from "../src/release";
 import { node } from "./studio";
@@ -5,6 +7,7 @@ import { createElement, Zap, Thermometer, Weight, Cpu } from "lucide";
 const $ = (id) => document.getElementById(id);
 const views = {
   overview: ["Overview", ""],
+  explorer: ["Circuit Explorer", "Inspect parts, modeled power paths and imported pin connections."],
   power: [
     "Power & simulation",
     "Follow energy from supply to load. Select a branch to simulate demand.",
@@ -46,7 +49,8 @@ const save = (key, value) => {
     localStorage.setItem("prism-" + key, value);
   } catch {}
 };
-export function workspace(changeList) {
+export function workspace(changeList, saveGraph) {
+  const opts = setupPreferences();
   const root = document.documentElement,
     main = document.querySelector("main");
   const mobileLogo = document.querySelector(".brand").cloneNode(true);
@@ -56,7 +60,7 @@ export function workspace(changeList) {
   const panels = [...document.querySelectorAll("[data-pages]")];
   const keys = Object.keys(views);
   const route = () =>
-    keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+    keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : opts.home;
   let current,
     board = "",
     model,
@@ -105,6 +109,8 @@ export function workspace(changeList) {
     $("description").textContent = views[current][1];
     document.title = "Prism · " + views[current][0];
     if (model) details(current, model, context.report, context.r, go);
+    if (current === "explorer" && model)
+      explorer($("explorer"), model, context.r, opts, saveGraph);
     if (current === "evidence" && model) {
       $("proof").replaceChildren(
         ...explain(model).map((group) => {
