@@ -1,7 +1,7 @@
 import { energy } from "./energy";
 import { extract } from "../src/kicad";
 import { photoDraft } from "./photo";
-import { bind } from "../src/netlist";
+import { bind, contacts } from "../src/netlist";
 import { wizard, samplePos } from "./studio";
 import { carry } from "../src/studio";
 import { read, serialize, merge, example, solve } from "../src/rails";
@@ -281,7 +281,8 @@ export function importer(state, openForm, loadExample = false) {
  <details id="extras"><summary>Engineering sheet and Rev A baseline</summary>
  <p>Optional engineering CSV with matching references. Conflicts stop the import. Supply a full annotated baseline to replace the existing Rev A.</p>
  <p>Use source for a supply, converter for a regulator, load for a consumer, series for extra path loss and passive for mass only. Enter efficiency as a percentage. See the example for units.</p><label>Engineering sheet<input type="file" id="anno" accept=".csv"></label>
- <label>KiCad netlist · optional .net, requires assigned roles<input type="file" id="net" accept=".net"></label>
+ <label>KiCad netlist · optional .net for pin connectivity<input type="file" id="net" accept=".net"></label>
+ <label class="reuse"><input type="checkbox" id="bindPins">Apply unambiguous power pin names to assigned roles after review</label>
  <label>Rev A baseline<input type="file" id="baseFile" accept=".csv"></label></details>
  <small id="importStatus"></small>`,
     "Apply revision",
@@ -291,16 +292,18 @@ export function importer(state, openForm, loadExample = false) {
       const raw = $("csv").value;
       const merged = annotations ? merge(raw, annotations) : raw;
       let csv = $("reuse").checked ? carry(merged, state.bom) : merged;
-      if (net) csv = bind(csv, net);
+      const evidence = net || boardNet;
+      if (evidence && $("bindPins").checked) csv = bind(csv, evidence);
       return {
         type: "save",
         csv,
         base,
+        contacts: evidence ? contacts(evidence) : [],
         positions: pos ?? (csv === state.bom ? state.positions : ""),
       };
     },
   );
-  let net = "",
+  let net = "", boardNet = "",
     pos,
     annotations = "",
     base = state.base;
@@ -329,7 +332,8 @@ export function importer(state, openForm, loadExample = false) {
     $("extraction").replaceChildren();
     $("file").value = "";
     $("csv").value = example;
-    net = "";
+    net = boardNet = "";
+    $("bindPins").checked = false;
     $("net").value = "";
     pos = samplePos;
     $("pos").value = "";
@@ -349,7 +353,9 @@ export function importer(state, openForm, loadExample = false) {
       if (!f) return;
       const host = $("extraction");
       $("error").textContent = "";
+      if (id === "net") net = "";
       if (id === "file") {
+        boardNet = "";
         $("mapper").replaceChildren();
         host.replaceChildren();
         $("csv").value = "";
@@ -380,6 +386,7 @@ export function importer(state, openForm, loadExample = false) {
         if (!host.isConnected || e.target.files[0] !== f) return;
         if (native) {
           const draft = extract(csv);
+          if (/\.net$/i.test(f.name) && /\(nets\s/.test(csv)) boardNet = csv;
           $("csv").value = draft.csv;
           if (draft.pos) {
             pos = draft.pos;

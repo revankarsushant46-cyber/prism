@@ -1,6 +1,6 @@
 const { read, serialize } = require("./rails");
 // Read exported KiCad S-expression netlists, not schematic drawings.
-function pins(raw) {
+function pins(raw, contacts) {
   if (raw.length > 3000000) throw Error("Netlist exceeds 3 MB");
   const stack = [[]];
   for (const m of raw.matchAll(/\(|\)|"(?:\\.|[^"\\])*"|[^\s()"]+/g)) {
@@ -30,6 +30,8 @@ function pins(raw) {
     for (const node of children(net, "node")) {
       const ref = String(get(node, "ref")).toUpperCase();
       const pin = String(get(node, "pinfunction")).toUpperCase();
+      if (contacts && get(node, "ref") && get(node, "pin") != null)
+        contacts.push([ref, String(get(node, "pin")), name, String(get(node, "pinfunction") || "")]);
       const side = /^(VIN|VDD|VCC|VBAT|IN)$/.test(pin)
         ? "in"
         : /^(VOUT|OUT)$/.test(pin)
@@ -65,4 +67,25 @@ function bind(csv, raw) {
   }
   return serialize(parts);
 }
-module.exports = { pins, bind };
+function contacts(raw) {
+  const result = [];
+  pins(raw, result);
+  return validateContacts(result);
+}
+
+function validateContacts(list) {
+  if (!Array.isArray(list) || JSON.stringify(list).length > 48000)
+    throw Error("Netlist preview exceeds 48,000 characters. Import a smaller sheet or omit the netlist.");
+  const seen = new Map();
+  for (const row of list) {
+    if (!Array.isArray(row) || row.length !== 4 ||
+        row.some((v,i) => typeof v !== "string" || (i < 3 && !v) || v.length > 256))
+      throw Error("Invalid netlist contact.");
+    const key = JSON.stringify(row.slice(0,2));
+    if (seen.has(key) && seen.get(key) !== row[2])
+      throw Error("Conflicting nets on " + row[0] + " pin " + row[1]);
+    seen.set(key, row[2]);
+  }
+  return list;
+}
+module.exports = { pins, bind, contacts, validateContacts };

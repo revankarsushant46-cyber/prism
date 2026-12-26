@@ -392,6 +392,7 @@ export function editor(state, openForm, fresh = false) {
         type: "save",
         csv: serialize(unique),
         rules,
+        contacts: fresh ? [] : state.contacts || [],
         positions: fresh ? "" : state.positions,
       };
     },

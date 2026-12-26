@@ -42,6 +42,13 @@ function update(prev, op, who) {
       next.positions = op.positions;
     }
     if (!result.rails && "role" in result.original[0]) next.base = demo.a;
+    // Physical pin memberships are scoped to the imported revision.
+    const oldRows = analyze(prev.base, prev.bom, null, prev.rules).rows;
+    next.contacts = require("./netlist").validateContacts(op.contacts ??
+      (op.csv === prev.bom ? prev.contacts || [] : []));
+    const sameContacts = JSON.stringify(prev.contacts || []) === JSON.stringify(next.contacts);
+    next.confirmations = require("./circuit").retain(oldRows, result.rows,
+      sameContacts ? prev.confirmations || [] : [], op.confirm);
     next.bom = op.csv;
     next.approved = null;
     const prior = impact(prev);
@@ -49,7 +56,7 @@ function update(prev, op, who) {
     for (const task of impact(next)) {
       const old = prior.find((t) => t.id === task.id);
       if (
-        prev.base === next.base &&
+        sameContacts && prev.base === next.base &&
         prev.positions === next.positions &&
         old?.done &&
         old.signature === task.signature
