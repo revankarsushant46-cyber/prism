@@ -15,6 +15,12 @@ function smoke(){
   const check=(ok,message)=>{if(!ok)throw Error(message)};
   const click=s=>{check(q(s),s);q(s).click()};
   try{
+    if(sessionStorage.getItem("recheck")){
+      check(q("main").dataset.page==="explorer","default page on reload");
+      check(q(".cxConfirmed"),"confirmation after reload");
+      document.body.dataset.smoke="pass";
+      return;
+    }
     click("[data-view=explorer]");
     const cards=document.querySelectorAll("#explorer .cxCard");
     check(cards.length===7,"multi rail card count");
@@ -42,7 +48,9 @@ function smoke(){
     click("#helpDesk");click("#policyTab");
     check(q("#helpDialog").open && q("#privacyCopy").innerText.includes("Retention"),"privacy");
     click("#closeHelp");
-    document.body.dataset.smoke="pass";
+    sessionStorage.setItem("recheck","1");
+    history.replaceState(null,"",location.href.split("#")[0]);
+    location.reload();
   }catch(e){document.body.dataset.smoke=e.message}
 }
 
@@ -53,11 +61,24 @@ test("standalone Chrome renders the three views and persists a correction", {ski
     const state={...initial(),base:example,bom:example,contacts:[["U8","1","CLK",""],["M1","2","CLK",""]]};
     const file=path.join(dir,"workspace.html");
     const html=fs.readFileSync("dist/index.html","utf8")
-      .replace("<body>",()=>'<body><script>localStorage.setItem("prism-board-v1",'+JSON.stringify(JSON.stringify(state))+')</script>')
+      .replace("<body>",()=>'<body><script>if(!sessionStorage.getItem("recheck"))localStorage.setItem("prism-board-v1",'+JSON.stringify(JSON.stringify(state))+')</script>')
       .replace("</body>",()=>"<script>setTimeout("+smoke.toString()+",100)</script></body>");
     fs.writeFileSync(file,html);
     const result=spawnSync(chrome,["--headless","--disable-dev-shm-usage","--user-data-dir="+dir+"/profile","--window-size=1440,900","--virtual-time-budget=3000","--dump-dom",pathToFileURL(file).href],{timeout:35000,encoding:"utf8",maxBuffer:12000000});
     assert.equal(result.status,0,result.error?.message || result.stderr?.slice(-500));
     assert.equal(result.stdout.match(/<body[^>]*data-smoke="([^"]*)"/)?.[1],"pass");
   } finally {fs.rmSync(dir,{recursive:true,force:true,maxRetries:3})}
+});
+
+test("editing a reused designator drops stale contacts and confirmation",()=>{
+  const {update}=require("../src/state");
+  let board={...initial(),base:example,bom:example,contacts:[["U8","1","CLK",""],["M1","2","CLK",""]]};
+  const save=op=>board=update(board,{version:board.version,type:"save",reuseContacts:true,csv:board.bom,...op},"Reviewer");
+  save({confirm:["VR2","U8"]});
+  save({csv:board.bom.replace("6,8.4,1300","6,8.4,1800")});
+  assert.deepEqual(board.confirmations,[["VR2","U8"]]);
+  assert.equal(board.contacts.length,2);
+  save({csv:board.bom.replace("U8,LOGIC","U8,REPLACEMENT")});
+  assert.deepEqual(board.confirmations,[]);
+  assert.deepEqual(board.contacts,[["M1","2","CLK",""]]);
 });

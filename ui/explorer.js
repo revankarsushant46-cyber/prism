@@ -112,7 +112,7 @@ export function explorer(root,state,report,options,save){
   }
   search.oninput=()=>{
     const query=search.value.trim().toUpperCase();
-    if(!query)return;
+    if(!query){ search.setCustomValidity(""); return }
     const match=parts.get(query)||[...parts.values()].find(p=>[p.ref,p.mpn,p.value].some(v=>v?.toUpperCase().includes(query)));
     if(match){search.setCustomValidity("");focus(match.ref)}
     else search.setCustomValidity("No matching part");
@@ -142,7 +142,7 @@ export function explorer(root,state,report,options,save){
     const link=links.find(l=>l.to===id);
     inspector.append(node("small","COMPONENT · "+p.kind),node("h3",id+" · "+(p.value||p.mpn||"Unspecified")),
       node("p",[p.mpn,p.footprint,p.role].filter(Boolean).join(" · ")||"No engineering role assigned."));
-    if(mode==="power"&&links.some(l=>l.from===id)){
+    if(mode==="power"&&(folded.has(id)||edges.some(l=>l.from===id))){
       inspector.append(button(folded.has(id)?"Expand branch":"Collapse branch",()=>{
         folded.has(id)?folded.delete(id):folded.add(id);draw(false)
       }));
@@ -216,13 +216,13 @@ export function explorer(root,state,report,options,save){
         if(folded.has(kind))for(const ref of refs)hidden.add(ref);
       }
     }else if(power){
-      for(const id of folded)for(const other of walk(id,links))if(id!==other)hidden.add(other);
       status.textContent=graph.legacy?"Legacy single rail · U1 supplies the listed loads.":
         links.length+" modeled links · "+(report.missing?.length?report.missing.slice(0,3).join(" / ")+". Edit roles and limits.":"Saved operating assumptions");
       legend.textContent="Declared = board fields · Confirmed = manual · Dashed amber = inferred only · — = unknown";
       edges=links.slice();
       for(const [id,options] of suggestions)if(options.size===1&&!links.some(l=>l.to===id)&&parts.get(id).role==="load")
         edges.push({from:[...options][0],to:id,evidence:"Inferred"});
+      for(const id of folded)for(const other of walk(id,edges))if(id!==other)hidden.add(other);
     }else {
       status.textContent=nets.size?nets.size+" named nets · Select a net to inspect pins. Lines have no implied direction.":
         "Connectivity unknown. Import a KiCad .net export with pin numbers. A BOM alone cannot establish wiring.";
@@ -235,6 +235,7 @@ export function explorer(root,state,report,options,save){
       }
       legend.textContent="Verified means recorded in the imported netlist. It does not certify the assembled board.";
     }
+    const incoming=new Map(edges.map(edge=>[edge.to,edge]));
     const byRail=new Map((report.rails||[]).map(p=>[p.rail,p.voltage]));
     const ordered=inventory?[...graph.groups.values()].flat().map(ref=>parts.get(ref)):[...parts.values()];
     for(const p of ordered){
@@ -242,7 +243,7 @@ export function explorer(root,state,report,options,save){
       const current=p.solved?.[peak?"peak":"steady"]??(p.role==="load"?(peak&&!graph.legacy?p.peak:p.load):graph.legacy&&p.ref==="U1"?report.checks[0].value:null);
       const limit=p.solved?.limit??p.limit;
       const over=power&&Number.isFinite(current)&&Number.isFinite(limit)&&current>limit;
-      const link=edges.find(l=>l.to===p.ref);
+      const link=incoming.get(p.ref);
       const loss=report.switches?.find(s=>s.ref===p.ref);
       const note=power?(over?"Over by "+value(current-limit,"mA"):folded.has(p.ref)?"Collapsed":link?.evidence||p.role||"Unknown"):
         inventory?p.kind:wired.has(p.ref)?"Verified · pins":"Unknown pins";

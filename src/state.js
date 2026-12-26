@@ -44,8 +44,17 @@ function update(prev, op, who) {
     if (!result.rails && "role" in result.original[0]) next.base = demo.a;
     // Physical pin memberships are scoped to the imported revision.
     const oldRows = analyze(prev.base, prev.bom, null, prev.rules).rows;
-    next.contacts = require("./netlist").validateContacts(op.contacts ??
-      (op.csv === prev.bom ? prev.contacts || [] : []));
+    // A reused reference may refer to a different physical component.
+    // Editor-only changes to operating limits keep evidence for unchanged parts.
+    const oldByRef = new Map(oldRows.map(p => [p.ref,p]));
+    const stable = new Set(result.rows.filter(p => {
+      const old = oldByRef.get(p.ref);
+      return old && ["mpn","footprint","value"].every(key => old[key] === p[key]);
+    }).map(p => p.ref));
+    const inherited = op.reuseContacts === true
+      ? (prev.contacts || []).filter(([ref]) => stable.has(ref))
+      : op.csv === prev.bom ? prev.contacts || [] : [];
+    next.contacts = require("./netlist").validateContacts(op.contacts ?? inherited);
     const sameContacts = JSON.stringify(prev.contacts || []) === JSON.stringify(next.contacts);
     next.confirmations = require("./circuit").retain(oldRows, result.rows,
       sameContacts ? prev.confirmations || [] : [], op.confirm);

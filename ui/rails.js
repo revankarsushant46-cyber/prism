@@ -298,7 +298,7 @@ export function importer(state, openForm, loadExample = false) {
         type: "save",
         csv,
         base,
-        contacts: evidence ? contacts(evidence) : [],
+        contacts: evidence ? contacts(evidence) : csv === state.bom && !$("file").files.length ? state.contacts || [] : [],
         positions: pos ?? (csv === state.bom ? state.positions : ""),
       };
     },
@@ -350,7 +350,11 @@ export function importer(state, openForm, loadExample = false) {
   for (const id of ["file", "anno", "baseFile", "pos", "net"])
     $(id).onchange = async (e) => {
       const f = e.target.files[0];
-      if (!f) return;
+      if (!f) {
+        if (id === "net") net = "";
+        if (id === "file") boardNet = "";
+        return;
+      }
       const host = $("extraction");
       $("error").textContent = "";
       if (id === "net") net = "";
