@@ -1,0 +1,16 @@
+{
+  "name": "Prism standalone preview",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "npm ci && npm run build",
+  "postStartCommand": "nohup node .devcontainer/preview.mjs > /tmp/prism-preview.log 2>&1 < /dev/null &",
+  "forwardPorts": [
+    3000
+  ],
+  "portsAttributes": {
+    "3000": {
+      "label": "Prism",
+      "onAutoForward": "openBrowser",
+      "protocol": "http"
+    }
+  }
+}
